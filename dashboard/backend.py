@@ -143,7 +143,7 @@ def translate_log_message(topic: str, msg: str) -> dict:
         ar = "🔄 تنفيذ التصفير اليومي لكوتة ستارلنك وعودة المشتركين لوضع كويك نت"
         sev = "info"
     elif "HYBRID-SWITCH" in m:
-        ar = "🔄 تبديل مسار المشتركين الهايبرد (المساء 6:00 م)"
+        ar = "🔄 تبديل مسار المشتركين الهايبرد (المساء 5:00 م)"
         sev = "info"
     elif "CRITICAL-QUOTA" in m:
         ar = "🚨 تحذير كوتة: ستارلنك بلغت 145GB وتم تحويل المشتركين لكويك نت!"
@@ -216,6 +216,27 @@ AVAILABLE_UM_PROFILES = [
     {"name": "30 Day", "label": "اشتراك 30 يوم (4 أسابيع ويومين)", "validity": "4w2d"},
     {"name": "Open-Profile-Unlimtied", "label": "اشتراك مفتوح غير محدد (Unlimited)", "validity": "unlimited"}
 ]
+
+UM_TIERS = ["2M", "5M", "8M", "10M", "15M", "20M", "25M", "30M", "unlimeted"]
+
+def resolve_um_group(tier: str, service: str) -> str:
+    if tier not in UM_TIERS:
+        return ""
+    if service == "Starlink":
+        return "unlimeted" if tier == "unlimeted" else f"Users-Profile-{tier}"
+    if service == "Quicknet":
+        return "unlimeted Via Quicknet" if tier == "unlimeted" else f"Users-Profile - {tier} Via Quicknet"
+    if service == "Hybrid":
+        return f"Users-Profile - {tier} Hybrid"
+    return ""
+
+def extract_um_service_tier(group_name: str):
+    g = (group_name or "").strip()
+    for srv in ("Hybrid", "Quicknet", "Starlink"):
+        for tier in UM_TIERS:
+            if resolve_um_group(tier, srv) == g:
+                return srv, tier
+    return None, None
 
 
 telemetry_data: Dict[str, Any] = {
@@ -357,6 +378,7 @@ class RouterMonitorWorker:
 
             sched_map = {}
             for line in sched_raw.strip().split("\n"):
+                is_disabled = bool(re.match(r"^\s*\d+\s+[A-Za-z]*X[A-Za-z]*\s+", line)) or ("disabled=yes" in line)
                 m_name = re.search(r"name=([^\s]+)", line)
                 m_ev = re.search(r"on-event=([^\s]+)", line)
                 m_int = re.search(r"interval=([^\s]+)", line)
@@ -365,14 +387,15 @@ class RouterMonitorWorker:
                     sched_map[m_ev.group(1)] = {
                         "sched_name": m_name.group(1) if m_name else "",
                         "interval": m_int.group(1) if m_int else "--",
-                        "next_run": m_next.group(1).strip() if m_next else "--"
+                        "next_run": "متوقف حالياً" if is_disabled else (m_next.group(1).strip() if m_next else "--"),
+                        "enabled": not is_disabled
                     }
 
             meta_map = {
                 "Script-Evening-To-Starlink": {
-                    "title_ar": "تحويل الهايبرد إلى ستارلنك (فترة الذروة 6:00 مساءً)",
-                    "desc_ar": "يقوم يومياً عند الساعة 6:00 مساءً بتحويل كافة بروفايلات الهايبرد إلى مسار ستارلنك لضمان أعلى سرعة واستقرار للألعاب والتصفح، ما لم تتجاوز كوتة الـ 145GB.",
-                    "badge": "يومي (18:00)",
+                    "title_ar": "تحويل الهايبرد إلى ستارلنك (فترة الذروة 5:00 مساءً)",
+                    "desc_ar": "يقوم يومياً عند الساعة 5:00 مساءً (وحتى 12:00 ليلاً) بتحويل كافة بروفايلات الهايبرد إلى مسار ستارلنك لضمان أعلى سرعة واستقرار للألعاب والتصفح، ما لم تتجاوز كوتة الـ 145GB.",
+                    "badge": "يومي (17:00)",
                     "badge_color": "purple",
                     "icon": "fa-solid fa-moon text-purple-400"
                 },
@@ -422,6 +445,7 @@ class RouterMonitorWorker:
                     "icon": "fa-solid fa-gear text-blue-400"
                 })
 
+                is_enabled = s_sched.get("enabled", True)
                 parsed_scripts.append({
                     "name": s_name,
                     "title_ar": s_meta["title_ar"],
@@ -434,7 +458,8 @@ class RouterMonitorWorker:
                     "next_run": s_sched.get("next_run", "--"),
                     "last_started": m_last.group(1) if m_last else "--",
                     "run_count": int(m_count.group(1)) if m_count else 0,
-                    "status": "نشط ومجدول",
+                    "enabled": is_enabled,
+                    "status": "نشط ومجدول" if is_enabled else "متوقف (معطل)",
                     "source": clean_src
                 })
 
@@ -1438,6 +1463,136 @@ async def toggle_um_subscriber_status(payload: Dict[str, Any]):
         worker.fetch_usermanager_subscribers()
         return {"success": True, "message": f"تم {action_desc} حساب المشترك {user} بنجاح"}
     except Exception as e:
+        return {"success": False, "message": str(e)}
+
+
+@app.post("/api/usermanager/bulk-change-service")
+async def bulk_change_um_service(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+
+    source_service = payload.get("source_service", "all").strip()
+    target_service = payload.get("target_service", "").strip()
+    skip_disabled = bool(payload.get("skip_disabled", False))
+    kick = bool(payload.get("kick", True))
+
+    if target_service not in ("Starlink", "Quicknet", "Hybrid"):
+        return {"success": False, "message": "يجب اختيار الخدمة المستهدفة بشكل صحيح (Starlink / Quicknet / Hybrid)"}
+    if source_service not in ("all", "Starlink", "Quicknet", "Hybrid"):
+        return {"success": False, "message": "فلتر المصدر غير صالح"}
+    if not worker.ssh:
+        return {"success": False, "message": "الاتصال بالمايكروتك غير متاح حالياً"}
+
+    try:
+        # Refresh fresh user list directly from router before bulk update
+        worker.fetch_usermanager_subscribers()
+        users = worker.cached_um_subscribers or []
+
+        cmds = []
+        converted_users = []
+        skipped_count = 0
+
+        for u in users:
+            uname = u.get("username", "").strip()
+            if not uname:
+                continue
+            if skip_disabled and u.get("disabled"):
+                skipped_count += 1
+                continue
+            curr_srv, tier = extract_um_service_tier(u.get("group", ""))
+            if not curr_srv or not tier:
+                skipped_count += 1
+                continue
+            if source_service != "all" and curr_srv != source_service:
+                skipped_count += 1
+                continue
+            if curr_srv == target_service:
+                skipped_count += 1
+                continue
+
+            new_group = resolve_um_group(tier, target_service)
+            if not new_group:
+                skipped_count += 1
+                continue
+
+            cmds.append(f'/user-manager/user set [find name="{uname}"] group="{new_group}"')
+            if kick:
+                cmds.append(f'/ppp active remove [find name="{uname}"]')
+            converted_users.append(uname)
+
+        if not converted_users:
+            return {
+                "success": False,
+                "message": "لا يوجد مشتركون مطابقون للتحويل (ربما جميعهم على الباقة المستهدفة بالفعل)"
+            }
+
+        # Execute safely in small batches to avoid SSH buffer overflow
+        batch_size = 12
+        for i in range(0, len(cmds), batch_size):
+            batch_cmd = "; ".join(cmds[i:i + batch_size]) + ";"
+            with worker.cmd_lock:
+                stdin, stdout, stderr = worker.ssh.exec_command(batch_cmd, timeout=12)
+                out = stdout.read().decode("utf-8", errors="ignore").strip()
+                err = stderr.read().decode("utf-8", errors="ignore").strip()
+            combined_err = err or ("" if "failure:" not in out.lower() and "error" not in out.lower() else out)
+            if combined_err:
+                logger.error(f"Bulk service convert error: {combined_err}")
+                return {"success": False, "message": f"حدث خطأ أثناء التحويل الجماعي: {combined_err}"}
+
+        srv_labels = {"Starlink": "ستارلنك فقط", "Quicknet": "كويك نت فقط", "Hybrid": "الهايبرد التلقائي"}
+        kick_note = " مع إعادة اتصال الجلسات النشطة" if kick else ""
+        summary_msg = f"تم تحويل {len(converted_users)} مشترك إلى {srv_labels[target_service]} بنفس فئات سرعتهم{kick_note}"
+        worker.add_event(f"🔄 {summary_msg}", "bulk_change_service")
+        worker.fetch_usermanager_subscribers()
+        return {
+            "success": True,
+            "converted_count": len(converted_users),
+            "skipped_count": skipped_count,
+            "message": summary_msg
+        }
+    except Exception as e:
+        logger.error(f"Exception in bulk_change_um_service: {e}")
+        return {"success": False, "message": str(e)}
+
+
+@app.post("/api/scripts/toggle")
+async def toggle_scheduler_script(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+
+    sched_name = payload.get("sched_name", "").strip()
+    enable = bool(payload.get("enable", True))
+
+    if not sched_name or sched_name == "--" or not re.match(r"^[A-Za-z0-9_\-]+$", sched_name):
+        return {"success": False, "message": "اسم المجدول (Scheduler) غير صالح"}
+    if not worker.ssh:
+        return {"success": False, "message": "الاتصال بالمايكروتك غير متاح حالياً"}
+
+    try:
+        action = "enable" if enable else "disable"
+        action_ar = "تشغيل وتفعيل" if enable else "إيقاف (تعطيل)"
+        cmd = f'/system/scheduler/{action} [find name="{sched_name}"];'
+        with worker.cmd_lock:
+            stdin, stdout, stderr = worker.ssh.exec_command(cmd, timeout=8)
+            out = stdout.read().decode("utf-8", errors="ignore").strip()
+            err = stderr.read().decode("utf-8", errors="ignore").strip()
+
+        combined_err = err or ("" if "failure:" not in out.lower() and "error" not in out.lower() else out)
+        if combined_err:
+            return {"success": False, "message": f"فشل {action_ar} المجدول: {combined_err}"}
+
+        worker.add_event(f"⏱️ تم {action_ar} السكربت المجدول: {sched_name}", "toggle_script")
+        worker.fetch_scripts()
+        return {
+            "success": True,
+            "enabled": enable,
+            "scripts": worker.cached_scripts,
+            "message": f"تم {action_ar} السكربت ({sched_name}) بنجاح"
+        }
+    except Exception as e:
+        logger.error(f"Exception toggling scheduler {sched_name}: {e}")
         return {"success": False, "message": str(e)}
 
 
