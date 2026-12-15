@@ -1,10 +1,12 @@
 import threading
 import asyncio
 from contextlib import asynccontextmanager
-from datetime import datetime
+import calendar
+from datetime import datetime, timedelta
 import hashlib
 import json
 import logging
+import math
 import os
 import re
 import socket
@@ -279,6 +281,13 @@ telemetry_data: Dict[str, Any] = {
         "monthly_used_gb": 0.0,
         "monthly_remaining_gb": 5000.0,
         "monthly_usage_pct": 0.0,
+        "billing_day": 15,
+        "billing_hour": 3,
+        "cycle_id": "",
+        "cycle_start_str": "--",
+        "next_renewal_str": "--",
+        "renewal_countdown_str": "--",
+        "recommended_daily_gb": 166.7,
         "raw_current_bytes": 0,
         "raw_midnight_bytes": 0,
         "status": "NORMAL",
@@ -304,6 +313,13 @@ telemetry_data: Dict[str, Any] = {
         "monthly_used_gb": 0.0,
         "monthly_remaining_gb": 5000.0,
         "monthly_usage_pct": 0.0,
+        "billing_day": 15,
+        "billing_hour": 20,
+        "cycle_id": "",
+        "cycle_start_str": "--",
+        "next_renewal_str": "--",
+        "renewal_countdown_str": "--",
+        "recommended_daily_gb": 166.7,
         "raw_current_bytes": 0,
         "raw_midnight_bytes": 0,
         "status": "NORMAL",
@@ -370,6 +386,45 @@ def extract_key_val(output: str, key: str, default: str = "") -> str:
 QUOTA_STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".quota_state.json")
 
 
+DEFAULT_BILLING_SCHEDULE = {
+    "sl1": {"billing_day": 15, "billing_hour": 3},
+    "sl2": {"billing_day": 15, "billing_hour": 20},
+}
+
+
+def compute_billing_cycle(now_ts: float, tz_offset_sec: int, billing_day: int, billing_hour: int) -> Dict[str, Any]:
+    billing_day = max(1, min(31, int(billing_day)))
+    billing_hour = max(0, min(23, int(billing_hour)))
+    local_dt = datetime.utcfromtimestamp(now_ts + tz_offset_sec)
+
+    def _clamped_dt(yr: int, mo: int) -> datetime:
+        max_d = calendar.monthrange(yr, mo)[1]
+        return datetime(yr, mo, min(billing_day, max_d), billing_hour, 0, 0)
+
+    cand = _clamped_dt(local_dt.year, local_dt.month)
+    if local_dt >= cand:
+        cycle_start = cand
+        ny = local_dt.year + (1 if local_dt.month == 12 else 0)
+        nm = 1 if local_dt.month == 12 else local_dt.month + 1
+        next_renewal = _clamped_dt(ny, nm)
+    else:
+        next_renewal = cand
+        py = local_dt.year - (1 if local_dt.month == 1 else 0)
+        pm = 12 if local_dt.month == 1 else local_dt.month - 1
+        cycle_start = _clamped_dt(py, pm)
+
+    rem_sec = max(0.0, (next_renewal - local_dt).total_seconds())
+    days_left_int = int(rem_sec // 86400)
+    hours_left_int = int((rem_sec % 86400) // 3600)
+    return {
+        "cycle_id": cycle_start.strftime("%Y-%m-%d_%H"),
+        "cycle_start_str": cycle_start.strftime("%Y-%m-%d %H:00"),
+        "next_renewal_str": next_renewal.strftime("%Y-%m-%d %H:00"),
+        "days_remaining_exact": max(0.05, rem_sec / 86400.0),
+        "renewal_countdown_str": f"{days_left_int} يوم و {hours_left_int} س",
+    }
+
+
 class RouterMonitorWorker:
     def __init__(self):
         self.ssh = None
@@ -389,15 +444,20 @@ class RouterMonitorWorker:
         default_state = {
             "day_date": "",
             "month_key": "",
-            "sl1": {"day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None, "month_offset_gb": 0.0, "month_ref_bytes": None},
-            "sl2": {"day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None, "month_offset_gb": 0.0, "month_ref_bytes": None},
+            "sl1": {"day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None, "month_offset_gb": 0.0, "month_ref_bytes": None, "billing_day": 15, "billing_hour": 3, "cycle_id": ""},
+            "sl2": {"day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None, "month_offset_gb": 0.0, "month_ref_bytes": None, "billing_day": 15, "billing_hour": 20, "cycle_id": ""},
         }
         try:
             if os.path.exists(QUOTA_STATE_FILE):
                 with open(QUOTA_STATE_FILE, "r", encoding="utf-8") as f:
                     loaded = json.load(f)
                 if isinstance(loaded, dict):
-                    default_state.update(loaded)
+                    for k in ("day_date", "month_key"):
+                        if k in loaded:
+                            default_state[k] = loaded[k]
+                    for dk in ("sl1", "sl2"):
+                        if isinstance(loaded.get(dk), dict):
+                            default_state[dk].update(loaded[dk])
         except Exception as e:
             logger.warning(f"Failed to load quota state: {e}")
         return default_state
@@ -410,7 +470,16 @@ class RouterMonitorWorker:
             logger.warning(f"Failed to save quota state: {e}")
 
     def _update_starlink_quota(self, key: str, target_dict: dict, rx_bytes: int, tx_bytes: int, local_date_str: str, month_key: str, secs_to_midnight: int):
-        st = self.quota_state.setdefault(key, {"day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None, "month_offset_gb": 0.0, "month_ref_bytes": None})
+        sched_def = DEFAULT_BILLING_SCHEDULE.get(key, {"billing_day": 15, "billing_hour": 3})
+        st = self.quota_state.setdefault(key, {
+            "day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None,
+            "month_offset_gb": 0.0, "month_ref_bytes": None,
+            "billing_day": sched_def["billing_day"], "billing_hour": sched_def["billing_hour"], "cycle_id": ""
+        })
+        b_day = int(st.get("billing_day", sched_def["billing_day"]))
+        b_hour = int(st.get("billing_hour", sched_def["billing_hour"]))
+        tz_offset = int(os.getenv("ROUTER_TZ_OFFSET", "3")) * 3600
+        cyc = compute_billing_cycle(time.time(), tz_offset, b_day, b_hour)
         tot_bytes = rx_bytes + tx_bytes
         changed = False
 
@@ -437,13 +506,18 @@ class RouterMonitorWorker:
             st["day_ref_bytes"] = tot_bytes
             changed = True
 
-        # Monthly tracker (preserves delta across router reboots via accumulated offset)
-        if self.quota_state.get("month_key") != month_key:
-            self.quota_state["month_key"] = month_key
-            for k_reset in ("sl1", "sl2"):
-                self.quota_state.setdefault(k_reset, {})["month_offset_gb"] = 0.0
-                self.quota_state[k_reset]["month_ref_bytes"] = None
+        # Per-Dish Billing Cycle Auto-Reset (resets monthly 5TB counter to 0 on renewal day & hour)
+        if not st.get("cycle_id"):
+            st["cycle_id"] = cyc["cycle_id"]
+            st["month_ref_bytes"] = tot_bytes
             changed = True
+        elif st.get("cycle_id") != cyc["cycle_id"]:
+            st["cycle_id"] = cyc["cycle_id"]
+            st["month_offset_gb"] = 0.0
+            st["month_ref_bytes"] = tot_bytes
+            changed = True
+            dish_lbl = "ستارلنك 1" if key == "sl1" else "ستارلنك 2"
+            self.add_event(f"🔄 بداية شهر جديد (5TB) لـ {dish_lbl} — تم تصفير الكوتا الشهرية تلقائياً ({cyc['cycle_start_str']})", "cycle_reset")
 
         if st.get("month_ref_bytes") is None:
             st["month_ref_bytes"] = tot_bytes
@@ -471,9 +545,6 @@ class RouterMonitorWorker:
         daily_tx_gb = round(d_tx_bytes / 1000000000.0, 2)
         daily_used_gb = round(day_offset_gb + pending_day_delta, 2)
         daily_used_gib = round((daily_used_gb * 1000000000.0) / (1024.0 ** 3), 2)
-        daily_limit = 166.7
-        rem_gb = max(0.0, round(daily_limit - daily_used_gb, 2))
-        used_pct = min(100.0, round((daily_used_gb / daily_limit) * 100.0, 1))
 
         # Monthly values (5 TB = 5000 GB)
         pending_m_delta = max(0, tot_bytes - int(st["month_ref_bytes"])) / 1000000000.0
@@ -481,6 +552,12 @@ class RouterMonitorWorker:
         monthly_limit = 5000.0
         monthly_rem_gb = max(0.0, round(monthly_limit - monthly_used_gb, 2))
         monthly_pct = min(100.0, round((monthly_used_gb / monthly_limit) * 100.0, 1))
+
+        # Smart daily allowance based on remaining 5TB quota & remaining days until renewal
+        rec_daily = round(monthly_rem_gb / max(1.0, math.ceil(cyc["days_remaining_exact"])), 1)
+        daily_limit = 166.7
+        rem_gb = max(0.0, round(daily_limit - daily_used_gb, 2))
+        used_pct = min(100.0, round((daily_used_gb / daily_limit) * 100.0, 1))
 
         if not target_dict.get("running", True) and tot_bytes == 0:
             q_status = "OFFLINE"
@@ -503,6 +580,13 @@ class RouterMonitorWorker:
             "monthly_used_gb": monthly_used_gb,
             "monthly_remaining_gb": monthly_rem_gb,
             "monthly_usage_pct": monthly_pct,
+            "billing_day": b_day,
+            "billing_hour": b_hour,
+            "cycle_id": cyc["cycle_id"],
+            "cycle_start_str": cyc["cycle_start_str"],
+            "next_renewal_str": cyc["next_renewal_str"],
+            "renewal_countdown_str": cyc["renewal_countdown_str"],
+            "recommended_daily_gb": rec_daily,
             "raw_current_bytes": tot_bytes,
             "raw_midnight_bytes": int(st["day_rx_base"]) + int(st["day_tx_base"]),
             "status": q_status,
@@ -1963,13 +2047,42 @@ async def calibrate_monthly_quota(payload: Dict[str, Any]):
 
     has_monthly = payload.get("monthly_used_gb") is not None and str(payload.get("monthly_used_gb")).strip() != ""
     has_daily = payload.get("daily_used_gb") is not None and str(payload.get("daily_used_gb")).strip() != ""
-    if not has_monthly and not has_daily:
-        return {"success": False, "message": "يرجى إدخال قيمة الكوتا الشهرية أو اليومية"}
+    has_sched = (payload.get("billing_day") is not None and str(payload.get("billing_day")).strip() != "") or (
+        payload.get("billing_hour") is not None and str(payload.get("billing_hour")).strip() != ""
+    )
+    if not has_monthly and not has_daily and not has_sched:
+        return {"success": False, "message": "يرجى إدخال قيمة الكوتا أو موعد التجديد"}
 
-    st = worker.quota_state.setdefault(dish, {})
+    sched_def = DEFAULT_BILLING_SCHEDULE.get(dish, {"billing_day": 15, "billing_hour": 3})
+    st = worker.quota_state.setdefault(dish, {
+        "billing_day": sched_def["billing_day"], "billing_hour": sched_def["billing_hour"], "cycle_id": ""
+    })
     target_t = telemetry_data["starlink"] if dish == "sl1" else telemetry_data["starlink2"]
     curr_bytes = int(target_t.get("raw_current_bytes", 0))
     msgs = []
+
+    if has_sched:
+        try:
+            b_day = int(payload.get("billing_day", st.get("billing_day", sched_def["billing_day"])))
+            b_hour = int(payload.get("billing_hour", st.get("billing_hour", sched_def["billing_hour"])))
+        except (TypeError, ValueError):
+            return {"success": False, "message": "يوم أو ساعة التجديد غير صالحة"}
+        if not (1 <= b_day <= 31) or not (0 <= b_hour <= 23):
+            return {"success": False, "message": "اليوم يجب أن يكون 1-31 والساعة 0-23"}
+        st["billing_day"] = b_day
+        st["billing_hour"] = b_hour
+        tz_offset = int(os.getenv("ROUTER_TZ_OFFSET", "3")) * 3600
+        cyc = compute_billing_cycle(time.time(), tz_offset, b_day, b_hour)
+        st["cycle_id"] = cyc["cycle_id"]
+        target_t["billing_day"] = b_day
+        target_t["billing_hour"] = b_hour
+        target_t["cycle_id"] = cyc["cycle_id"]
+        target_t["cycle_start_str"] = cyc["cycle_start_str"]
+        target_t["next_renewal_str"] = cyc["next_renewal_str"]
+        target_t["renewal_countdown_str"] = cyc["renewal_countdown_str"]
+        m_rem = float(target_t.get("monthly_remaining_gb", 5000.0))
+        target_t["recommended_daily_gb"] = round(m_rem / max(1.0, math.ceil(cyc["days_remaining_exact"])), 1)
+        msgs.append(f"التجديد: يوم {b_day} الساعة {b_hour:02d}:00")
 
     if has_monthly:
         try:
@@ -1981,9 +2094,13 @@ async def calibrate_monthly_quota(payload: Dict[str, Any]):
         st["month_offset_gb"] = round(m_val, 2)
         st["month_ref_bytes"] = curr_bytes
         m_limit = float(target_t.get("monthly_limit_gb", 5000.0))
+        m_rem = max(0.0, round(m_limit - m_val, 2))
         target_t["monthly_used_gb"] = round(m_val, 2)
-        target_t["monthly_remaining_gb"] = max(0.0, round(m_limit - m_val, 2))
+        target_t["monthly_remaining_gb"] = m_rem
         target_t["monthly_usage_pct"] = min(100.0, round((m_val / m_limit) * 100.0, 1))
+        tz_offset = int(os.getenv("ROUTER_TZ_OFFSET", "3")) * 3600
+        cyc_now = compute_billing_cycle(time.time(), tz_offset, int(st.get("billing_day", sched_def["billing_day"])), int(st.get("billing_hour", sched_def["billing_hour"])))
+        target_t["recommended_daily_gb"] = round(m_rem / max(1.0, math.ceil(cyc_now["days_remaining_exact"])), 1)
         msgs.append(f"الشهرية: {m_val:.1f} GB")
 
     if has_daily:
@@ -2005,8 +2122,8 @@ async def calibrate_monthly_quota(payload: Dict[str, Any]):
 
     label = "ستارلنك 1" if dish == "sl1" else "ستارلنك 2"
     detail_str = " | ".join(msgs)
-    worker.add_event(f"🎚️ تعديل يدوي لكوتا {label} ({detail_str})", "calibrate")
-    return {"success": True, "message": f"تم تحديث كوتا {label} يدوياً ({detail_str})"}
+    worker.add_event(f"🎚️ ضبط كوتا وموعد تجديد {label} ({detail_str})", "calibrate")
+    return {"success": True, "message": f"تم حفظ إعدادات {label} ({detail_str})"}
 
 
 # Static Files Delivery
