@@ -980,6 +980,10 @@
                                     <span id="sl1-monthly-used">0.00 GB (0%)</span>
                                     <span id="sl1-monthly-rem" class="text-emerald-300">متبقي 5000 GB</span>
                                 </div>
+                                <div class="flex items-center justify-between text-[10px] text-purple-300/90 pt-1 border-t border-purple-500/20">
+                                    <span id="sl1-renewal-info">🗓️ يتجدد: يوم 15 (03:00 ص)</span>
+                                    <span id="sl1-rec-daily" class="text-amber-300 font-bold">المتاح/يوم: 166.7 GB</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1097,6 +1101,10 @@
                                 <div class="flex justify-between text-[10px] text-gray-300">
                                     <span id="sl2-monthly-used">0.00 GB (0%)</span>
                                     <span id="sl2-monthly-rem" class="text-emerald-300">متبقي 5000 GB</span>
+                                </div>
+                                <div class="flex items-center justify-between text-[10px] text-emerald-300/90 pt-1 border-t border-emerald-500/20">
+                                    <span id="sl2-renewal-info">🗓️ يتجدد: يوم 15 (08:00 م)</span>
+                                    <span id="sl2-rec-daily" class="text-amber-300 font-bold">المتاح/يوم: 166.7 GB</span>
                                 </div>
                             </div>
                         </div>
@@ -1978,18 +1986,18 @@
         </div>
     </div>
 
-    <!-- Quota Manual Edit & Calibration Modal -->
+    <!-- Quota Manual Edit & Billing Schedule Modal -->
     <div id="quota-calibrate-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="glass-panel max-w-md w-full rounded-2xl p-6 space-y-4 border border-purple-500/30 font-cairo">
+        <div class="glass-panel max-w-md w-full rounded-2xl p-5 sm:p-6 space-y-3.5 border border-purple-500/30 max-h-[92vh] overflow-y-auto font-cairo">
             <div class="flex items-center justify-between border-b border-cyber-border pb-3">
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-sliders text-purple-400"></i>
-                    <h3 class="text-sm font-bold text-white">تعديل يدوي للكوتا المستهلكة (SL1 / SL2)</h3>
+                    <h3 class="text-sm font-bold text-white">تعديل الكوتا وموعد التجديد الشهري (5TB)</h3>
                 </div>
                 <button onclick="closeCalibrateModal()" class="w-7 h-7 rounded-lg bg-cyber-800 text-gray-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <p class="text-[11px] text-gray-300 leading-relaxed">
-                أدخل الاستهلاك الفعلي الظاهر في تطبيق ستارلنك (ليشمل المستخدمين المباشرين على راوتر ستارلنك)، وسيكمل الموقع الحساب التلقائي فوق الرقم الذي تحدده:
+                حدّد يوم وساعة التجديد الشهري لكل ستارلنك ليصفر الـ 5 تيرا تلقائياً كل شهر جديد، وعدّل الاستهلاك يدوياً ليشمل المستخدمين المباشرين على راوتر ستارلنك:
             </p>
             <div class="space-y-3 text-xs">
                 <div>
@@ -1999,13 +2007,33 @@
                         <option value="sl2">📡 ستارلنك 2 (ether8-Starlink2)</option>
                     </select>
                 </div>
+
+                <!-- Billing Renewal Day & Hour -->
+                <div class="p-3 rounded-xl bg-cyan-950/20 border border-cyan-500/25 space-y-2">
+                    <span class="font-bold text-cyan-300 block">🗓️ موعد التفعيل والتجديد الشهري (بداية شهر جديد):</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1">يوم التجديد بالشهر:</label>
+                            <select id="cal-billing-day" onchange="updateCalCyclePreview()" class="w-full px-2.5 py-1.5 rounded-lg bg-cyber-800 border border-cyber-border text-white font-mono text-xs"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1">ساعة التجديد (توقيت بغداد):</label>
+                            <select id="cal-billing-hour" onchange="updateCalCyclePreview()" class="w-full px-2.5 py-1.5 rounded-lg bg-cyber-800 border border-cyber-border text-white font-cairo text-xs"></select>
+                        </div>
+                    </div>
+                    <span id="cal-cycle-preview" class="text-[10px] font-mono text-cyan-200 block pt-0.5">--</span>
+                </div>
+
                 <div class="p-3 rounded-xl bg-cyber-900/70 border border-cyber-border space-y-2">
                     <div class="flex items-center justify-between">
                         <label class="font-bold text-purple-300">الكوتا الشهرية الكلية المستهلكة (GB):</label>
                         <span id="cal-tb-preview" class="text-[10px] font-mono text-cyan-300">0.00 TB / 5.00 TB</span>
                     </div>
-                    <input id="cal-gb-input" oninput="updateCalTbPreview()" type="number" step="0.1" min="0" max="50000" placeholder="مثال: 1450" class="w-full px-3 py-2 rounded-xl bg-cyber-800 border border-cyber-border text-white font-mono focus:outline-none focus:border-purple-500">
-                    <span class="text-[10px] text-gray-400 block">تذكير: 1 تيرا = 1,000 GB · الحد الشهري الكامل = 5,000 GB</span>
+                    <div class="flex items-center gap-2">
+                        <input id="cal-gb-input" oninput="updateCalTbPreview()" type="number" step="0.1" min="0" max="50000" placeholder="مثال: 1450" class="flex-1 px-3 py-2 rounded-xl bg-cyber-800 border border-cyber-border text-white font-mono focus:outline-none focus:border-purple-500">
+                        <button type="button" onclick="document.getElementById('cal-gb-input').value='0'; updateCalTbPreview();" title="تصفير العداد الشهري إلى 0" class="px-2.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 text-[11px] font-bold">تصفير</button>
+                    </div>
+                    <span class="text-[10px] text-gray-400 block">1 تيرا = 1,000 GB · الحد الشهري الكامل = 5,000 GB</span>
                 </div>
                 <div class="p-3 rounded-xl bg-cyber-900/70 border border-cyber-border space-y-1.5">
                     <div class="flex items-center justify-between">
@@ -2018,7 +2046,7 @@
             <div class="flex items-center justify-end gap-2 pt-1">
                 <button onclick="closeCalibrateModal()" class="px-4 py-2 rounded-xl bg-cyber-800 text-gray-300 text-xs font-bold">إلغاء</button>
                 <button id="cal-save-btn" onclick="confirmCalibrateQuota()" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-1.5">
-                    <i class="fa-solid fa-check"></i> حفظ التعديل اليدوي
+                    <i class="fa-solid fa-check"></i> حفظ الإعدادات
                 </button>
             </div>
         </div>
@@ -2329,6 +2357,12 @@
                     document.getElementById('sl1-monthly-used').innerText = `${(s.monthly_used_gb || 0).toFixed(1)} GB (${mp.toFixed(1)}%)`;
                     document.getElementById('sl1-monthly-rem').innerText = `متبقي ${(s.monthly_remaining_gb ?? 5000).toFixed(0)} GB`;
                 }
+                if (document.getElementById('sl1-renewal-info') && s.next_renewal_str) {
+                    document.getElementById('sl1-renewal-info').innerText = `🗓️ يتجدد: ${s.next_renewal_str} (${s.renewal_countdown_str || ''})`;
+                }
+                if (document.getElementById('sl1-rec-daily') && s.recommended_daily_gb !== undefined) {
+                    document.getElementById('sl1-rec-daily').innerText = `المتاح/يوم: ${s.recommended_daily_gb} GB`;
+                }
 
                 const circle = document.getElementById('starlink-circle');
                 const offset = 301.6 - (pct / 100) * 301.6;
@@ -2399,6 +2433,12 @@
                     document.getElementById('sl2-monthly-bar').style.width = `${Math.min(100, mp2)}%`;
                     document.getElementById('sl2-monthly-used').innerText = `${(s2.monthly_used_gb || 0).toFixed(1)} GB (${mp2.toFixed(1)}%)`;
                     document.getElementById('sl2-monthly-rem').innerText = `متبقي ${(s2.monthly_remaining_gb ?? 5000).toFixed(0)} GB`;
+                }
+                if (document.getElementById('sl2-renewal-info') && s2.next_renewal_str) {
+                    document.getElementById('sl2-renewal-info').innerText = `🗓️ يتجدد: ${s2.next_renewal_str} (${s2.renewal_countdown_str || ''})`;
+                }
+                if (document.getElementById('sl2-rec-daily') && s2.recommended_daily_gb !== undefined) {
+                    document.getElementById('sl2-rec-daily').innerText = `المتاح/يوم: ${s2.recommended_daily_gb} GB`;
                 }
             }
 
@@ -4433,6 +4473,36 @@
             }
         }
 
+        function initCalibrateSelectors() {
+            const dSel = document.getElementById('cal-billing-day');
+            const hSel = document.getElementById('cal-billing-hour');
+            if (dSel && dSel.options.length === 0) {
+                for (let d = 1; d <= 31; d++) {
+                    const opt = document.createElement('option');
+                    opt.value = d;
+                    opt.text = `يوم ${d} بالشهر`;
+                    dSel.appendChild(opt);
+                }
+            }
+            if (hSel && hSel.options.length === 0) {
+                for (let h = 0; h <= 23; h++) {
+                    const opt = document.createElement('option');
+                    opt.value = h;
+                    const h12 = h === 0 ? '12:00 منتصف الليل' : (h < 12 ? `${h}:00 صباحاً` : (h === 12 ? '12:00 ظهراً' : `${h - 12}:00 مساءً`));
+                    opt.text = `${h.toString().padStart(2, '0')}:00 (${h12})`;
+                    hSel.appendChild(opt);
+                }
+            }
+        }
+
+        function updateCalCyclePreview() {
+            const day = document.getElementById('cal-billing-day')?.value || '15';
+            const hr = parseInt(document.getElementById('cal-billing-hour')?.value || '3', 10);
+            const hTxt = hr === 0 ? '12 ص' : (hr < 12 ? `${hr} فجراً/صباحاً` : (hr === 12 ? '12 ظهراً' : `${hr - 12} مساءً`));
+            const prev = document.getElementById('cal-cycle-preview');
+            if (prev) prev.innerText = `سيُصفر العداد الشهري (5TB) تلقائياً في: يوم ${day} من كل شهر الساعة ${hTxt}`;
+        }
+
         function updateCalTbPreview() {
             const val = parseFloat(document.getElementById('cal-gb-input')?.value || '0') || 0;
             const prev = document.getElementById('cal-tb-preview');
@@ -4440,14 +4510,19 @@
         }
 
         function syncCalibrateInputs() {
+            initCalibrateSelectors();
             const dish = document.getElementById('cal-dish-select').value;
             const obj = dish === 'sl2' ? telemetryState?.starlink2 : telemetryState?.starlink;
             document.getElementById('cal-gb-input').value = (obj?.monthly_used_gb ?? 0);
             document.getElementById('cal-daily-gb-input').value = (obj?.daily_used_gb ?? 0);
+            document.getElementById('cal-billing-day').value = (obj?.billing_day ?? 15);
+            document.getElementById('cal-billing-hour').value = (obj?.billing_hour ?? (dish === 'sl2' ? 20 : 3));
             updateCalTbPreview();
+            updateCalCyclePreview();
         }
 
         function openCalibrateModal(dish = 'sl1', focusField = 'monthly') {
+            initCalibrateSelectors();
             document.getElementById('cal-dish-select').value = dish;
             syncCalibrateInputs();
             document.getElementById('quota-calibrate-modal').classList.remove('hidden');
@@ -4467,10 +4542,12 @@
             const dish = document.getElementById('cal-dish-select').value;
             const mRaw = document.getElementById('cal-gb-input').value.trim();
             const dRaw = document.getElementById('cal-daily-gb-input').value.trim();
+            const bDay = parseInt(document.getElementById('cal-billing-day').value, 10);
+            const bHour = parseInt(document.getElementById('cal-billing-hour').value, 10);
             const btn = document.getElementById('cal-save-btn');
             if (btn) btn.disabled = true;
             try {
-                const payload = { dish, auth_token: getAuthToken() };
+                const payload = { dish, billing_day: bDay, billing_hour: bHour, auth_token: getAuthToken() };
                 if (mRaw !== '') payload.monthly_used_gb = parseFloat(mRaw);
                 if (dRaw !== '') payload.daily_used_gb = parseFloat(dRaw);
                 const res = await fetch('/api/quota/calibrate', {
