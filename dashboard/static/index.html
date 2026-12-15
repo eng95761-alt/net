@@ -651,7 +651,7 @@
                 </div>
             </div>
 
-            <!-- 2. Starlink Daily Quota -->
+            <!-- 2. Starlink 1 Daily Quota -->
             <div class="hud-kpi-card flex flex-col justify-between border-purple-500/20">
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <div class="flex items-center gap-2">
@@ -659,8 +659,8 @@
                             <i class="fa-solid fa-satellite-dish"></i>
                         </div>
                         <div>
-                            <span class="text-[11px] font-bold text-gray-300 block font-cairo">كوتة ستارلنك اليومية</span>
-                            <span class="text-[9px] text-gray-500 font-mono">150 GB ether1-ISP</span>
+                            <span class="text-[11px] font-bold text-gray-300 block font-cairo">ستارلنك 1 (المعدل اليومي)</span>
+                            <span class="text-[9px] text-gray-500 font-mono">166.7 GB / 5TB ether1-ISP</span>
                         </div>
                     </div>
                     <span id="modern-hud-star-timer" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 whitespace-nowrap">⏳ تصفير: --:--:--</span>
@@ -683,29 +683,36 @@
                 </div>
             </div>
 
-            <!-- 3. Quicknet 5-Lines Balancer -->
+            <!-- 3. Starlink 2 Daily Quota & Speed -->
             <div class="hud-kpi-card flex flex-col justify-between border-emerald-500/20">
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <div class="flex items-center gap-2">
                         <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-sm">
-                            <i class="fa-solid fa-arrows-split-up-and-left"></i>
+                            <i class="fa-solid fa-tower-broadcast"></i>
                         </div>
                         <div>
-                            <span class="text-[11px] font-bold text-gray-300 block font-cairo">موازن كويك نت اللاسلكي</span>
-                            <span class="text-[9px] text-gray-500 font-mono">5x PCC Balancer</span>
+                            <span class="text-[11px] font-bold text-gray-300 block font-cairo">ستارلنك 2 (المعدل اليومي)</span>
+                            <span class="text-[9px] text-gray-500 font-mono">166.7 GB / 5TB ether8-SL2</span>
                         </div>
                     </div>
-                    <span id="modern-hud-qn-lines" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">5/5 نشطة</span>
+                    <span id="modern-hud-qn-lines" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">نشط (5TB)</span>
                 </div>
                 <div class="my-1">
-                    <div class="flex items-baseline gap-1.5">
-                        <span id="modern-hud-qn-rx" class="text-2xl sm:text-3xl font-black text-emerald-400 font-mono tracking-tight">0.00 Mbps</span>
-                        <span class="text-xs text-emerald-400/70 font-cairo">سحب</span>
+                    <div class="flex items-baseline justify-between">
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="modern-hud-sl2-rem" class="text-2xl sm:text-3xl font-black text-emerald-300 font-mono tracking-tight">166.7 GB</span>
+                            <span class="text-xs text-emerald-400/70 font-cairo">متبقي</span>
+                        </div>
+                        <span id="modern-hud-sl2-pct" class="text-xs font-mono text-emerald-400 font-bold">0% مستهلك</span>
+                    </div>
+                    <div class="w-full bg-cyber-900 rounded-full h-1.5 mt-2 overflow-hidden border border-emerald-500/20">
+                        <div id="modern-hud-sl2-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
                     <div class="flex items-center justify-between text-xs font-mono text-gray-400 mt-1">
-                        <span id="modern-hud-qn-total-gb" class="text-emerald-300 font-bold">📊 تراكمي: 0.0 GB</span>
+                        <span id="modern-hud-qn-rx" class="text-emerald-300 font-bold">0.00 Mbps</span>
                         <span id="modern-hud-qn-speed" class="text-gray-400">⬆ 0.0 Mbps</span>
                     </div>
+                    <span id="modern-hud-qn-total-gb" class="hidden">0.0 GB</span>
                 </div>
             </div>
 
@@ -829,33 +836,80 @@
 
         </div>
 
-        <!-- 2. Dual WAN Cards: Starlink (ether1) & Quicknet 5-Lines Balancer -->
+        <!-- 2. Dual-Starlink Load Balance & Diagnostics Control Strip -->
+        <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border border-cyan-500/20">
+            <div class="flex-1 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-white flex items-center gap-2 font-cairo">
+                        <i class="fa-solid fa-scale-balanced text-cyan-400"></i>
+                        توزيع الحمل الحي بين الصحنين (Dual-Starlink Balance)
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <span id="dual-balance-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            توازن ممتاز
+                        </span>
+                    </div>
+                </div>
+                <div class="w-full h-3 rounded-full bg-cyber-900 border border-cyber-border overflow-hidden flex">
+                    <div id="dual-bar-sl1" class="bg-gradient-to-r from-purple-600 to-purple-400 h-full transition-all duration-500" style="width: 50%"></div>
+                    <div id="dual-bar-sl2" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all duration-500" style="width: 50%"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between text-[11px] font-mono text-gray-300 gap-2">
+                    <span id="dual-label-sl1" class="text-purple-300 font-bold">🛰️ SL1: 50% (0 Mbps • 0 متصل)</span>
+                    <span id="dual-label-sl2" class="text-emerald-300 font-bold">📡 SL2: 50% (0 Mbps • 0 متصل)</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                <div id="wan-ping-result-box" class="hidden px-3 py-1.5 rounded-xl bg-cyber-900 border border-cyber-border text-[11px] font-mono flex items-center gap-3">
+                    <span id="wan-ping-sl1" class="text-purple-300">SL1: --</span>
+                    <span class="text-gray-600">|</span>
+                    <span id="wan-ping-sl2" class="text-emerald-300">SL2: --</span>
+                </div>
+                <button id="btn-wan-ping" onclick="runWanPingTest()" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-wave-square"></i>
+                    <span>فحص البينغ للصحنين</span>
+                </button>
+                <button onclick="openCalibrateModal('sl1')" class="px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>معايرة الكوتا</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2b. Symmetric Dual WAN Cards: Starlink 1 (ether1-ISP) & Starlink 2 (ether8-Starlink2) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-            <!-- Card 1: Starlink 150GB Quota Monitor (Col 6) -->
+            <!-- Card 1: Starlink 1 (5TB/mo ~166.7GB/day Monitor) (Col 6) -->
             <div class="lg:col-span-6 glass-card rounded-2xl p-4 sm:p-6 relative overflow-hidden flex flex-col justify-between">
                 <div class="absolute -right-20 -top-20 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
                 <div>
                     <!-- Header -->
-                    <div class="flex items-center justify-between mb-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse"></span>
-                            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-satellite-dish text-purple-400"></i>
-                                كوتة وسرعة ستارلنك (ether1-ISP)
-                            </h2>
+                            <div>
+                                <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-satellite-dish text-purple-400"></i>
+                                    ستارلنك 1 (ether1-ISP)
+                                </h2>
+                                <span id="sl1-ip-badge" class="text-[10px] font-mono text-gray-400">IP: -- • GW: 192.168.4.1</span>
+                            </div>
                         </div>
-                        <span id="starlink-status-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                            طبيعي وآمن
-                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="sl1-subs-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/30 font-mono">0 مشترك</span>
+                            <span id="starlink-status-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                                طبيعي وآمن
+                            </span>
+                        </div>
                     </div>
 
-                    <!-- Prominent Starlink Live Bandwidth Summary -->
+                    <!-- Prominent Starlink 1 Live Bandwidth Summary -->
                     <div class="grid grid-cols-2 gap-2.5 mb-3.5">
                         <div class="p-3 rounded-xl bg-cyber-900/70 border border-cyber-border flex items-center justify-between">
                             <div>
-                                <span class="text-xs text-gray-400 block">إجمالي سحب ستارلنك (RX):</span>
+                                <span class="text-xs text-gray-400 block">سحب ستارلنك 1 (RX):</span>
                                 <span id="starlink-card-rx" class="text-base sm:text-xl font-black text-purple-400 font-mono glow-text-starlink">0.00 Mbps</span>
                             </div>
                             <div class="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400">
@@ -865,7 +919,7 @@
 
                         <div class="p-3 rounded-xl bg-cyber-900/70 border border-cyber-border flex items-center justify-between">
                             <div>
-                                <span class="text-xs text-gray-400 block">إجمالي رفع ستارلنك (TX):</span>
+                                <span class="text-xs text-gray-400 block">رفع ستارلنك 1 (TX):</span>
                                 <span id="starlink-card-tx" class="text-base sm:text-xl font-black text-indigo-300 font-mono">0.00 Mbps</span>
                             </div>
                             <div class="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400">
@@ -876,7 +930,6 @@
 
                     <!-- Quota Circular Meter and Details -->
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                        <!-- SVG Circular Progress -->
                         <div class="sm:col-span-5 flex justify-center relative">
                             <svg class="w-36 h-36 sm:w-40 sm:h-40" viewBox="0 0 120 120">
                                 <circle class="circle-progress-bg" stroke-width="10" fill="transparent" r="48" cx="60" cy="60"/>
@@ -884,41 +937,55 @@
                             </svg>
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
                                 <span id="starlink-pct-text" class="text-2xl font-black font-tech text-white glow-text-starlink">0%</span>
-                                <span class="text-[10px] text-gray-400 tracking-wider uppercase font-semibold">مستهلك</span>
+                                <span class="text-[10px] text-gray-400 tracking-wider uppercase font-semibold">يومي</span>
                             </div>
                         </div>
 
-                        <!-- Meter Details -->
                         <div class="sm:col-span-7 space-y-2.5 font-mono text-xs">
                             <div class="p-2.5 rounded-xl bg-cyber-900/70 border border-cyber-border">
                                 <div class="flex justify-between text-gray-400 mb-1">
-                                    <span>المستهلك اليومي:</span>
+                                    <span>المستهلك اليوم (RX+TX):</span>
                                     <span id="starlink-used-gb" class="text-sm font-bold text-purple-300">0.00 GB</span>
                                 </div>
                                 <div class="w-full bg-cyber-800 h-2 rounded-full overflow-hidden">
                                     <div id="starlink-bar" class="bg-gradient-to-r from-purple-500 to-indigo-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                                 </div>
-                                <span id="starlink-gib-text" class="text-[10px] text-gray-500 block mt-1 font-cairo text-left">--</span>
+                                <span id="starlink-gib-text" class="text-[10px] text-gray-400 block mt-1 font-cairo text-left">--</span>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2 text-xs">
                                 <div class="p-2 rounded-xl bg-cyber-900/70 border border-cyber-border">
-                                    <span class="text-gray-400 block text-[11px]">المتبقي:</span>
-                                    <span id="starlink-rem-gb" class="font-bold text-emerald-400 text-sm">150.00 GB</span>
+                                    <span class="text-gray-400 block text-[11px]">المتبقي اليوم:</span>
+                                    <span id="starlink-rem-gb" class="font-bold text-emerald-400 text-sm">166.70 GB</span>
                                 </div>
                                 <div class="p-2 rounded-xl bg-cyber-900/70 border border-cyber-border">
-                                    <span class="text-gray-400 block text-[11px]">حد التحويل:</span>
-                                    <span class="font-bold text-amber-400 text-sm">145.00 GB</span>
+                                    <span class="text-gray-400 block text-[11px]">المعدل اليومي:</span>
+                                    <span class="font-bold text-amber-400 text-sm">166.70 GB</span>
+                                </div>
+                            </div>
+
+                            <!-- Monthly 5TB Progress -->
+                            <div class="p-2.5 rounded-xl bg-purple-950/30 border border-purple-500/25 space-y-1">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="text-purple-200 font-cairo font-bold">الاستهلاك الشهري (من 5TB):</span>
+                                    <button onclick="openCalibrateModal('sl1')" class="text-[10px] text-cyan-300 hover:underline font-cairo">معايرة</button>
+                                </div>
+                                <div class="w-full bg-cyber-800 h-1.5 rounded-full overflow-hidden">
+                                    <div id="sl1-monthly-bar" class="bg-gradient-to-r from-purple-400 to-pink-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <div class="flex justify-between text-[10px] text-gray-300">
+                                    <span id="sl1-monthly-used">0.00 GB (0%)</span>
+                                    <span id="sl1-monthly-rem" class="text-emerald-300">متبقي 5000 GB</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Footer: Exact Accounting & Reset Countdown -->
+                <!-- Footer: Reset Countdown -->
                 <div class="mt-4 pt-3 border-t border-cyber-border/70 flex flex-wrap items-center justify-between text-xs text-gray-400 gap-2">
                     <span class="flex items-center gap-1.5 text-[11px] text-cyan-400">
-                        <i class="fa-solid fa-shield-check"></i> حساب دقيق مباشر من منفذ الراوتر
+                        <i class="fa-solid fa-shield-check"></i> رينج المشتركين: 172.16.x.x
                     </span>
                     <div class="flex items-center gap-1.5">
                         <i class="fa-regular fa-hourglass-half text-purple-400"></i>
@@ -928,30 +995,36 @@
                 </div>
             </div>
 
-            <!-- Card 2: Quicknet 5-Lines Balancer (Col 6) -->
+            <!-- Card 2: Starlink 2 Secondary Dish (5TB/mo ~166.7GB/day Monitor) (Col 6) -->
             <div class="lg:col-span-6 glass-card rounded-2xl p-4 sm:p-6 relative overflow-hidden flex flex-col justify-between">
                 <div class="absolute -left-20 -top-20 w-64 h-64 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
                 <div>
                     <!-- Header -->
-                    <div class="flex items-center justify-between mb-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-arrows-split-up-and-left text-emerald-400"></i>
-                                موازن كويك نت اللاسلكي (5 خطوط PCC)
-                            </h2>
+                            <div>
+                                <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-tower-broadcast text-emerald-400"></i>
+                                    ستارلنك 2 (ether8-Starlink2)
+                                </h2>
+                                <span id="sl2-ip-badge" class="text-[10px] font-mono text-gray-400">IP: -- • GW: 192.168.3.1</span>
+                            </div>
                         </div>
-                        <span id="qn-active-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono">
-                            3 خطوط نشطة
-                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="sl2-subs-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">0 مشترك</span>
+                            <span id="qn-active-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono">
+                                متصل ونشط (5TB)
+                            </span>
+                        </div>
                     </div>
 
-                    <!-- Total Quicknet Rates -->
+                    <!-- Prominent Starlink 2 Live Bandwidth Summary -->
                     <div class="grid grid-cols-2 gap-2.5 mb-3">
                         <div class="p-3 rounded-xl bg-cyber-900/70 border border-cyber-border flex items-center justify-between">
                             <div>
-                                <span class="text-xs text-gray-400 block">إجمالي سحب كويك نت:</span>
+                                <span class="text-xs text-gray-400 block">سحب ستارلنك 2 (RX):</span>
                                 <span id="quicknet-total-rx" class="text-base sm:text-xl font-black text-emerald-400 font-mono glow-text-quicknet">0.00 Mbps</span>
                             </div>
                             <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
@@ -961,7 +1034,7 @@
 
                         <div class="p-3 rounded-xl bg-cyber-900/70 border border-cyber-border flex items-center justify-between">
                             <div>
-                                <span class="text-xs text-gray-400 block">إجمالي رفع كويك نت:</span>
+                                <span class="text-xs text-gray-400 block">رفع ستارلنك 2 (TX):</span>
                                 <span id="quicknet-total-tx" class="text-base sm:text-xl font-black text-teal-300 font-mono">0.00 Mbps</span>
                             </div>
                             <div class="w-8 h-8 rounded-lg bg-teal-500/10 flex items-center justify-center text-teal-400">
@@ -970,31 +1043,70 @@
                         </div>
                     </div>
 
-                    <!-- Total Cumulative Quicknet Traffic (All 5 Lines) -->
-                    <div class="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 flex items-center justify-between mb-3.5 text-xs font-mono">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-database text-emerald-400"></i>
-                            <span class="text-gray-200 font-cairo font-bold">إجمالي السحب التراكمي لكويك نت (كافة الخطوط):</span>
+                    <!-- SL2 Quota Circular Meter and Details -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                        <div class="sm:col-span-5 flex justify-center relative">
+                            <svg class="w-36 h-36 sm:w-40 sm:h-40" viewBox="0 0 120 120">
+                                <circle class="circle-progress-bg" stroke-width="10" fill="transparent" r="48" cx="60" cy="60"/>
+                                <circle id="sl2-circle" class="circle-progress-bar" stroke="#10b981" stroke-width="10" stroke-linecap="round" fill="transparent" r="48" cx="60" cy="60" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                                <span id="sl2-pct-text" class="text-2xl font-black font-tech text-white glow-text-quicknet">0%</span>
+                                <span class="text-[10px] text-gray-400 tracking-wider uppercase font-semibold">يومي</span>
+                            </div>
                         </div>
-                        <div class="text-left">
-                            <span id="quicknet-total-data-all" class="text-sm font-black text-emerald-400 glow-text-quicknet">0.00 GB</span>
-                            <span id="quicknet-split-data-all" class="text-[10px] text-gray-400 block font-cairo">⬇ 0.00 GB تنزيل | ⬆ 0.00 GB رفع</span>
+
+                        <div class="sm:col-span-7 space-y-2.5 font-mono text-xs">
+                            <div class="p-2.5 rounded-xl bg-cyber-900/70 border border-cyber-border">
+                                <div class="flex justify-between text-gray-400 mb-1">
+                                    <span>المستهلك اليوم (RX+TX):</span>
+                                    <span id="sl2-used-gb" class="text-sm font-bold text-emerald-300">0.00 GB</span>
+                                </div>
+                                <div class="w-full bg-cyber-800 h-2 rounded-full overflow-hidden">
+                                    <div id="sl2-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <span id="sl2-gib-text" class="text-[10px] text-gray-400 block mt-1 font-cairo text-left">--</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div class="p-2 rounded-xl bg-cyber-900/70 border border-cyber-border">
+                                    <span class="text-gray-400 block text-[11px]">المتبقي اليوم:</span>
+                                    <span id="sl2-rem-gb" class="font-bold text-emerald-400 text-sm">166.70 GB</span>
+                                </div>
+                                <div class="p-2 rounded-xl bg-cyber-900/70 border border-cyber-border">
+                                    <span class="text-gray-400 block text-[11px]">التراكمي بالمنفذ:</span>
+                                    <span id="quicknet-total-data-all" class="font-bold text-teal-300 text-sm">0.00 GB</span>
+                                </div>
+                            </div>
+
+                            <!-- Monthly 5TB Progress -->
+                            <div class="p-2.5 rounded-xl bg-emerald-950/30 border border-emerald-500/25 space-y-1">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="text-emerald-200 font-cairo font-bold">الاستهلاك الشهري (من 5TB):</span>
+                                    <button onclick="openCalibrateModal('sl2')" class="text-[10px] text-cyan-300 hover:underline font-cairo">معايرة</button>
+                                </div>
+                                <div class="w-full bg-cyber-800 h-1.5 rounded-full overflow-hidden">
+                                    <div id="sl2-monthly-bar" class="bg-gradient-to-r from-emerald-400 to-cyan-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <div class="flex justify-between text-[10px] text-gray-300">
+                                    <span id="sl2-monthly-used">0.00 GB (0%)</span>
+                                    <span id="sl2-monthly-rem" class="text-emerald-300">متبقي 5000 GB</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- 5 Distinct Subscription Line Cards -->
-                    <div id="quicknet-5lines-container" class="space-y-2 font-mono text-xs max-h-56 overflow-y-auto pr-1">
-                        <!-- Populated dynamically for all 5 lines -->
-                    </div>
+                    <div id="quicknet-5lines-container" class="hidden"></div>
+                    <span id="quicknet-split-data-all" class="hidden">--</span>
                 </div>
 
                 <!-- Footer Status -->
                 <div class="mt-4 pt-3 border-t border-cyber-border/70 flex items-center justify-between text-xs text-gray-400">
-                    <span class="flex items-center gap-1.5 text-[11px]">
-                        <i class="fa-solid fa-circle-nodes text-emerald-400"></i>
-                        <span>الخطوط المعطلة تظهر معلوماتها تلقائياً فور تفعيلها في المايكروتك</span>
+                    <span class="flex items-center gap-1.5 text-[11px] text-emerald-400">
+                        <i class="fa-solid fa-circle-nodes"></i>
+                        <span>رينج المشتركين: 172.18.x.x (Via-Starlink2)</span>
                     </span>
-                    <span class="text-emerald-400 font-semibold font-mono text-[11px]">PCC Dynamic 1:1:1</span>
+                    <span class="text-emerald-400 font-semibold font-mono text-[11px]">1Gbps • 5TB/شهر</span>
                 </div>
             </div>
         </div>
@@ -1013,11 +1125,11 @@
                     </span>
                     <span class="flex items-center gap-1.5 text-purple-400">
                         <span class="w-3 h-3 rounded-sm bg-purple-500"></span>
-                        ستارلنك (Starlink)
+                        ستارلنك 1 (SL1 - ether1)
                     </span>
                     <span class="flex items-center gap-1.5 text-emerald-400">
                         <span class="w-3 h-3 rounded-sm bg-emerald-500"></span>
-                        كويك نت (Quicknet)
+                        ستارلنك 2 (SL2 - ether8)
                     </span>
                 </div>
             </div>
@@ -1049,13 +1161,10 @@
                         الكل (<span id="count-all">0</span>)
                     </button>
                     <button onclick="setFilter('starlink')" id="filter-starlink" class="filter-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition bg-cyber-800 text-purple-300 border border-cyber-border hover:border-purple-500/40">
-                        🛰️ Starlink (<span id="count-starlink">0</span>)
+                        🛰️ ستارلنك 1 (<span id="count-starlink">0</span>)
                     </button>
                     <button onclick="setFilter('quicknet')" id="filter-quicknet" class="filter-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition bg-cyber-800 text-emerald-300 border border-cyber-border hover:border-emerald-500/40">
-                        ⚡ Quicknet (<span id="count-quicknet">0</span>)
-                    </button>
-                    <button onclick="setFilter('hybrid')" id="filter-hybrid" class="filter-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition bg-cyber-800 text-amber-300 border border-cyber-border hover:border-amber-500/40">
-                        🔄 Hybrid (<span id="count-hybrid">0</span>)
+                        📡 ستارلنك 2 (<span id="count-quicknet">0</span>)
                     </button>
                 </div>
             </div>
@@ -1154,6 +1263,20 @@
             </div>
         </div>
 
+        <!-- 4b. PCQ Queues & Speed Tiers Live Health Monitor -->
+        <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-gauge text-cyan-400"></i>
+                    <h2 class="text-sm sm:text-base font-bold text-white">مراقبة كيو السرعات (PCQ Queues — ستارلنك 1 و 2)</h2>
+                </div>
+                <span class="text-[11px] text-gray-400 font-cairo">التحقق اللحظي من عمل تحديد السرع لكل فئة بدون اختناق</span>
+            </div>
+            <div id="pcq-queues-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-xs font-mono">
+                <div class="col-span-full text-center text-gray-500 py-3 font-cairo">جاري قراءة كيو السرعات...</div>
+            </div>
+        </div>
+
         <!-- 5. Automated Network Scripts & Schedulers Monitor -->
         <div id="ops-scripts-card" class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1228,6 +1351,10 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                        <button onclick="openCreateUserModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-emerald-600/20">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>إضافة مشترك جديد</span>
+                        </button>
                         <button onclick="openBulkModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-purple-600/20">
                             <i class="fa-solid fa-layer-group"></i>
                             <span>تحويل جماعي للباقات</span>
@@ -1291,14 +1418,11 @@
                         <button onclick="setUmFilter('disabled')" id="um-flt-disabled" class="um-flt-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition bg-cyber-800 text-purple-300 border border-cyber-border hover:border-purple-500/40">
                             🔒 معطل (<span id="um-cnt-disabled">0</span>)
                         </button>
-                        <button onclick="setUmFilter('hybrid')" id="um-flt-hybrid" class="um-flt-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition bg-cyber-800 text-amber-400 border border-cyber-border hover:border-amber-500/40">
-                            🔄 Hybrid (<span id="um-cnt-hybrid">0</span>)
+                        <button onclick="setUmFilter('starlink')" id="um-flt-starlink" class="um-flt-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition bg-cyber-800 text-purple-400 border border-cyber-border hover:border-purple-500/40">
+                            🛰️ ستارلنك 1 (<span id="um-cnt-starlink">0</span>)
                         </button>
                         <button onclick="setUmFilter('quicknet')" id="um-flt-quicknet" class="um-flt-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition bg-cyber-800 text-teal-300 border border-cyber-border hover:border-teal-500/40">
-                            ⚡ Quicknet (<span id="um-cnt-quicknet">0</span>)
-                        </button>
-                        <button onclick="setUmFilter('starlink')" id="um-flt-starlink" class="um-flt-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition bg-cyber-800 text-purple-400 border border-cyber-border hover:border-purple-500/40">
-                            🛰️ Starlink (<span id="um-cnt-starlink">0</span>)
+                            📡 ستارلنك 2 (<span id="um-cnt-quicknet">0</span>)
                         </button>
                     </div>
 
@@ -1689,20 +1813,20 @@
             <div class="space-y-1.5">
                 <span class="text-[11px] font-bold text-gray-400 block">اختصارات سريعة (ضغطة واحدة):</span>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <button type="button" onclick="setBulkPreset('Hybrid', 'Starlink')" class="px-3 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-bold transition text-right flex items-center justify-between">
-                        <span>🔄 هايبرد ➔ 🛰️ ستارلنك</span>
-                        <i class="fa-solid fa-bolt text-[10px]"></i>
-                    </button>
-                    <button type="button" onclick="setBulkPreset('all', 'Starlink')" class="px-3 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition text-right flex items-center justify-between">
-                        <span>🌐 الجميع ➔ 🛰️ ستارلنك</span>
+                    <button type="button" onclick="setBulkPreset('Starlink2', 'Starlink')" class="px-3 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-bold transition text-right flex items-center justify-between">
+                        <span>📡 ستارلنك 2 ➔ 🛰️ ستارلنك 1</span>
                         <i class="fa-solid fa-satellite-dish text-[10px]"></i>
                     </button>
-                    <button type="button" onclick="setBulkPreset('all', 'Hybrid')" class="px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold transition text-right flex items-center justify-between">
-                        <span>🌐 الجميع ➔ 🔄 هايبرد</span>
-                        <i class="fa-solid fa-arrows-split-up-and-left text-[10px]"></i>
+                    <button type="button" onclick="setBulkPreset('Starlink', 'Starlink2')" class="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition text-right flex items-center justify-between">
+                        <span>🛰️ ستارلنك 1 ➔ 📡 ستارلنك 2</span>
+                        <i class="fa-solid fa-tower-broadcast text-[10px]"></i>
                     </button>
-                    <button type="button" onclick="setBulkPreset('all', 'Quicknet')" class="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition text-right flex items-center justify-between">
-                        <span>🌐 الجميع ➔ ⚡ كويك نت</span>
+                    <button type="button" onclick="setBulkPreset('all', 'Starlink')" class="px-3 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition text-right flex items-center justify-between">
+                        <span>🌐 الجميع ➔ 🛰️ ستارلنك 1 (SL1)</span>
+                        <i class="fa-solid fa-bolt text-[10px]"></i>
+                    </button>
+                    <button type="button" onclick="setBulkPreset('all', 'Starlink2')" class="px-3 py-2 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-bold transition text-right flex items-center justify-between">
+                        <span>🌐 الجميع ➔ 📡 ستارلنك 2 (SL2)</span>
                         <i class="fa-solid fa-network-wired text-[10px]"></i>
                     </button>
                 </div>
@@ -1714,17 +1838,15 @@
                     <label class="block font-bold text-gray-300 mb-1.5">المصدر (تحويل المشتركين من):</label>
                     <select id="bulk-source-select" onchange="updateBulkPreview()" class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white text-xs font-cairo focus:outline-none focus:border-purple-500">
                         <option value="all">🌐 كافة المشتركين (أي باقة حالية)</option>
-                        <option value="Hybrid">🔄 مشتركو الهايبرد فقط (Hybrid)</option>
-                        <option value="Quicknet">⚡ مشتركو كويك نت فقط (Quicknet)</option>
-                        <option value="Starlink">🛰️ مشتركو ستارلنك فقط (Starlink)</option>
+                        <option value="Starlink">🛰️ مشتركو ستارلنك 1 فقط (SL1)</option>
+                        <option value="Starlink2">📡 مشتركو ستارلنك 2 فقط (SL2)</option>
                     </select>
                 </div>
                 <div>
                     <label class="block font-bold text-gray-300 mb-1.5">الهدف (تحويلهم إلى باقة):</label>
                     <select id="bulk-target-select" onchange="updateBulkPreview()" class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white text-xs font-cairo focus:outline-none focus:border-purple-500">
-                        <option value="Starlink">🛰️ ستارلنك فقط (Starlink Dedicated)</option>
-                        <option value="Hybrid">🔄 الهايبرد التلقائي (Hybrid)</option>
-                        <option value="Quicknet">⚡ كويك نت فقط (Via Quicknet)</option>
+                        <option value="Starlink">🛰️ ستارلنك 1 (ether1-ISP)</option>
+                        <option value="Starlink2">📡 ستارلنك 2 (ether8-Starlink2)</option>
                     </select>
                 </div>
             </div>
@@ -1791,6 +1913,92 @@
                     <i class="fa-solid fa-check"></i>
                     <span>تأكيد التنفيذ</span>
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create New Subscriber Modal -->
+    <div id="um-create-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="glass-panel max-w-md w-full rounded-2xl p-6 space-y-4 border border-emerald-500/30 font-cairo">
+            <div class="flex items-center justify-between border-b border-cyber-border pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">إضافة مشترك PPPoE جديد</h3>
+                        <p class="text-[11px] text-gray-400">إنشاء مباشر داخل User Manager على ستارلنك 1 أو 2</p>
+                    </div>
+                </div>
+                <button onclick="closeCreateUserModal()" class="w-8 h-8 rounded-lg bg-cyber-800 text-gray-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold text-gray-300 mb-1">اسم المستخدم (Username):</label>
+                        <input id="create-u-name" type="text" placeholder="مثال: ali@dpower" class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white font-mono focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-300 mb-1">كلمة المرور (Password):</label>
+                        <input id="create-u-pass" type="text" placeholder="123456" class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white font-mono focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-300 mb-1">الملاحظة / الموقع (Comment):</label>
+                    <input id="create-u-comment" type="text" placeholder="اسم العميل أو البرج..." class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold text-gray-300 mb-1">اختر الخط والسرعة:</label>
+                        <select id="create-u-group" class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white font-mono focus:outline-none focus:border-emerald-500"></select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-300 mb-1">المدة (Profile):</label>
+                        <select id="create-u-profile" class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white focus:outline-none focus:border-emerald-500">
+                            <option value="30 Day">30 يوم (30 Day)</option>
+                            <option value="Open-Profile-Unlimtied">مفتوح (Unlimited)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeCreateUserModal()" class="px-4 py-2 rounded-xl bg-cyber-800 text-gray-300 text-xs font-bold hover:bg-cyber-700 transition">إلغاء</button>
+                <button id="create-u-confirm-btn" onclick="confirmCreateUser()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-check"></i> إنشاء وتفعيل
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quota Monthly Calibration Modal -->
+    <div id="quota-calibrate-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="glass-panel max-w-sm w-full rounded-2xl p-6 space-y-4 border border-purple-500/30 font-cairo">
+            <div class="flex items-center justify-between border-b border-cyber-border pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-purple-400"></i>
+                    <h3 class="text-sm font-bold text-white">معايرة الكوتا الشهرية (5TB)</h3>
+                </div>
+                <button onclick="closeCalibrateModal()" class="w-7 h-7 rounded-lg bg-cyber-800 text-gray-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-[11px] text-gray-300 leading-relaxed">أدخل قيمة الاستهلاك الشهري الظاهرة الآن في تطبيق Starlink ليتطابق العداد الشهري (من أصل 5,000 GB) تماماً مع جهازك:</p>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-gray-300 mb-1">جهاز ستارلنك:</label>
+                    <select id="cal-dish-select" class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white">
+                        <option value="sl1">🛰️ ستارلنك 1 (ether1-ISP)</option>
+                        <option value="sl2">📡 ستارلنك 2 (ether8-Starlink2)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-300 mb-1">المستهلك الشهري الحالي (GB):</label>
+                    <input id="cal-gb-input" type="number" step="0.1" min="0" max="5000" placeholder="مثال: 1450" class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white font-mono focus:outline-none focus:border-purple-500">
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button onclick="closeCalibrateModal()" class="px-4 py-2 rounded-xl bg-cyber-800 text-gray-300 text-xs font-bold">إلغاء</button>
+                <button onclick="confirmCalibrateQuota()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">حفظ المعايرة</button>
             </div>
         </div>
     </div>
@@ -1911,7 +2119,7 @@
                             pointRadius: 0
                         },
                         {
-                            label: 'سحب ستارلنك (Starlink Mbps)',
+                            label: 'ستارلنك 1 (SL1 Mbps)',
                             data: [],
                             borderColor: '#c084fc',
                             borderWidth: 1.8,
@@ -1920,7 +2128,7 @@
                             pointRadius: 0
                         },
                         {
-                            label: 'سحب كويك نت (Quicknet Mbps)',
+                            label: 'ستارلنك 2 (SL2 Mbps)',
                             data: [],
                             borderColor: '#34d399',
                             borderWidth: 1.8,
@@ -2075,22 +2283,31 @@
                 document.getElementById('cap-util-bar').style.width = `${Math.min(100, ai.capacity_utilization_pct)}%`;
             }
 
-            // 3. Starlink Exact Accounting
+            // 3. Starlink 1 & Starlink 2 Symmetric Exact Accounting
             if (data.starlink) {
                 const s = data.starlink;
                 const used = s.daily_used_gb || 0;
-                const usedGib = s.daily_used_gib || 0;
                 const rem = s.daily_remaining_gb || 0;
                 const pct = s.daily_usage_pct || 0;
 
-                document.getElementById('starlink-card-rx').innerText = `${s.current_rx_mbps.toFixed(2)} Mbps`;
-                document.getElementById('starlink-card-tx').innerText = `${s.current_tx_mbps.toFixed(2)} Mbps`;
+                document.getElementById('starlink-card-rx').innerText = `${(s.current_rx_mbps || 0).toFixed(2)} Mbps`;
+                document.getElementById('starlink-card-tx').innerText = `${(s.current_tx_mbps || 0).toFixed(2)} Mbps`;
+                if (document.getElementById('sl1-ip-badge')) {
+                    document.getElementById('sl1-ip-badge').innerText = `IP: ${s.ip_address || '--'} • GW: ${s.gateway || '192.168.4.1'}`;
+                }
 
                 document.getElementById('starlink-used-gb').innerText = `${used.toFixed(2)} GB`;
-                document.getElementById('starlink-gib-text').innerText = `(${usedGib.toFixed(2)} GiB - قياس عداد المنفذ)`;
+                document.getElementById('starlink-gib-text').innerText = `⬇ ${(s.daily_rx_gb || 0).toFixed(2)} GB تنزيل | ⬆ ${(s.daily_tx_gb || 0).toFixed(2)} GB رفع`;
                 document.getElementById('starlink-rem-gb').innerText = `${rem.toFixed(2)} GB`;
                 document.getElementById('starlink-pct-text').innerText = `${pct.toFixed(1)}%`;
                 document.getElementById('starlink-bar').style.width = `${Math.min(100, pct)}%`;
+
+                if (document.getElementById('sl1-monthly-bar')) {
+                    const mp = s.monthly_usage_pct || 0;
+                    document.getElementById('sl1-monthly-bar').style.width = `${Math.min(100, mp)}%`;
+                    document.getElementById('sl1-monthly-used').innerText = `${(s.monthly_used_gb || 0).toFixed(1)} GB (${mp.toFixed(1)}%)`;
+                    document.getElementById('sl1-monthly-rem').innerText = `متبقي ${(s.monthly_remaining_gb ?? 5000).toFixed(0)} GB`;
+                }
 
                 const circle = document.getElementById('starlink-circle');
                 const offset = 301.6 - (pct / 100) * 301.6;
@@ -2098,7 +2315,7 @@
 
                 const badge = document.getElementById('starlink-status-badge');
                 if (s.status === 'CRITICAL' || s.quota_exceeded) {
-                    badge.innerText = 'حرِج - تم التحويل إلى كويك نت';
+                    badge.innerText = 'تنبيه حرج - تجاوز المعدل';
                     badge.className = 'px-2.5 py-0.5 text-xs font-bold rounded-md bg-red-500/10 text-red-400 border border-red-500/30';
                     circle.style.stroke = '#ef4444';
                 } else if (s.status === 'WARNING') {
@@ -2106,7 +2323,7 @@
                     badge.className = 'px-2.5 py-0.5 text-xs font-bold rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/30';
                     circle.style.stroke = '#f59e0b';
                 } else {
-                    badge.innerText = 'طبيعي وآمن';
+                    badge.innerText = 'متصل وآمن';
                     badge.className = 'px-2.5 py-0.5 text-xs font-bold rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
                     circle.style.stroke = '#a855f7';
                 }
@@ -2120,22 +2337,78 @@
                 }
             }
 
-            // 4. Quicknet 5 Lines Balancer
-            if (data.quicknet) {
-                const q = data.quicknet;
-                document.getElementById('quicknet-total-rx').innerText = `${q.total_rx_mbps ? q.total_rx_mbps.toFixed(2) : '0.00'} Mbps`;
-                document.getElementById('quicknet-total-tx').innerText = `${q.total_tx_mbps ? q.total_tx_mbps.toFixed(2) : '0.00'} Mbps`;
-                document.getElementById('qn-active-badge').innerText = `${q.active_lines_count} خطوط نشطة من 5`;
+            // 4. Starlink 2 Detailed Monitoring & Quota (ether8-Starlink2)
+            if (data.starlink2) {
+                const s2 = data.starlink2;
+                const used2 = s2.daily_used_gb || 0;
+                const rem2 = s2.daily_remaining_gb ?? 166.7;
+                const pct2 = s2.daily_usage_pct || 0;
 
-                if (document.getElementById('quicknet-total-data-all')) {
-                    const totGb = q.total_traffic_all_lines_gb ? q.total_traffic_all_lines_gb.toFixed(2) : '0.00';
-                    const rxGb = q.total_rx_all_lines_gb ? q.total_rx_all_lines_gb.toFixed(2) : '0.00';
-                    const txGb = q.total_tx_all_lines_gb ? q.total_tx_all_lines_gb.toFixed(2) : '0.00';
-                    document.getElementById('quicknet-total-data-all').innerText = `${totGb} GB`;
-                    document.getElementById('quicknet-split-data-all').innerText = `⬇ ${rxGb} GB تنزيل | ⬆ ${txGb} GB رفع`;
+                document.getElementById('quicknet-total-rx').innerText = `${(s2.current_rx_mbps || 0).toFixed(2)} Mbps`;
+                document.getElementById('quicknet-total-tx').innerText = `${(s2.current_tx_mbps || 0).toFixed(2)} Mbps`;
+                if (document.getElementById('sl2-ip-badge')) {
+                    document.getElementById('sl2-ip-badge').innerText = `IP: ${s2.ip_address || '--'} • GW: ${s2.gateway || '192.168.3.1'}`;
                 }
 
-                renderQuicknet5Lines(q.lines || []);
+                const qnBadge = document.getElementById('qn-active-badge');
+                if (s2.running) {
+                    qnBadge.innerText = s2.status === 'CRITICAL' ? 'تنبيه حرج (5TB)' : (s2.status === 'WARNING' ? 'اقتراب من الحد' : 'متصل ونشط (5TB)');
+                    qnBadge.className = s2.status === 'CRITICAL'
+                        ? 'px-2.5 py-0.5 text-xs font-bold rounded-md bg-red-500/10 text-red-400 border border-red-500/30 font-mono'
+                        : 'px-2.5 py-0.5 text-xs font-bold rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono';
+                } else {
+                    qnBadge.innerText = 'غير متصل (Failover ➔ SL1)';
+                    qnBadge.className = 'px-2.5 py-0.5 text-xs font-bold rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/30 font-mono';
+                }
+
+                if (document.getElementById('sl2-used-gb')) {
+                    document.getElementById('sl2-used-gb').innerText = `${used2.toFixed(2)} GB`;
+                    document.getElementById('sl2-gib-text').innerText = `⬇ ${(s2.daily_rx_gb || 0).toFixed(2)} GB تنزيل | ⬆ ${(s2.daily_tx_gb || 0).toFixed(2)} GB رفع`;
+                    document.getElementById('sl2-rem-gb').innerText = `${rem2.toFixed(2)} GB`;
+                    document.getElementById('sl2-pct-text').innerText = `${pct2.toFixed(1)}%`;
+                    document.getElementById('sl2-bar').style.width = `${Math.min(100, pct2)}%`;
+                    const c2 = document.getElementById('sl2-circle');
+                    if (c2) {
+                        c2.style.strokeDashoffset = 301.6 - (pct2 / 100) * 301.6;
+                        c2.style.stroke = s2.status === 'CRITICAL' ? '#ef4444' : (s2.status === 'WARNING' ? '#f59e0b' : '#10b981');
+                    }
+                }
+                if (document.getElementById('sl2-monthly-bar')) {
+                    const mp2 = s2.monthly_usage_pct || 0;
+                    document.getElementById('sl2-monthly-bar').style.width = `${Math.min(100, mp2)}%`;
+                    document.getElementById('sl2-monthly-used').innerText = `${(s2.monthly_used_gb || 0).toFixed(1)} GB (${mp2.toFixed(1)}%)`;
+                    document.getElementById('sl2-monthly-rem').innerText = `متبقي ${(s2.monthly_remaining_gb ?? 5000).toFixed(0)} GB`;
+                }
+            }
+
+            if (data.quicknet && document.getElementById('quicknet-total-data-all')) {
+                const q = data.quicknet;
+                const totGb = q.total_traffic_all_lines_gb ? q.total_traffic_all_lines_gb.toFixed(2) : '0.00';
+                document.getElementById('quicknet-total-data-all').innerText = `${totGb} GB`;
+            }
+
+            // Dual-Starlink Load Balance Bar Sync
+            if (data.network_summary && data.network_summary.dual_balance) {
+                const db = data.network_summary.dual_balance;
+                if (document.getElementById('dual-bar-sl1')) {
+                    document.getElementById('dual-bar-sl1').style.width = `${db.sl1_share_pct}%`;
+                    document.getElementById('dual-bar-sl2').style.width = `${db.sl2_share_pct}%`;
+                    document.getElementById('dual-label-sl1').innerText = `🛰️ SL1: ${db.sl1_share_pct}% (${db.sl1_rx_mbps} Mbps • ${db.sl1_active_subs} متصل)`;
+                    document.getElementById('dual-label-sl2').innerText = `📡 SL2: ${db.sl2_share_pct}% (${db.sl2_rx_mbps} Mbps • ${db.sl2_active_subs} متصل)`;
+                    const bBadge = document.getElementById('dual-balance-badge');
+                    if (bBadge) {
+                        bBadge.innerText = db.balance_label;
+                        bBadge.className = db.balance_color === 'emerald'
+                            ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                            : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                    }
+                }
+                if (document.getElementById('sl1-subs-badge')) document.getElementById('sl1-subs-badge').innerText = `${db.sl1_active_subs} متصل`;
+                if (document.getElementById('sl2-subs-badge')) document.getElementById('sl2-subs-badge').innerText = `${db.sl2_active_subs} متصل`;
+            }
+
+            if (data.queues) {
+                renderPcqQueues(data.queues);
             }
 
             // 5. Bandwidth Chart Update
@@ -2154,7 +2427,6 @@
                 document.getElementById('count-all').innerText = sub.total_active;
                 document.getElementById('count-starlink').innerText = sub.starlink_count;
                 document.getElementById('count-quicknet').innerText = sub.quicknet_count;
-                document.getElementById('count-hybrid').innerText = sub.hybrid_count;
                 renderSubscribers();
             }
 
@@ -2221,19 +2493,23 @@
                 }
             }
 
-            if (data.quicknet) {
-                const q = data.quicknet;
+            if (data.starlink2 || data.quicknet) {
+                const s2 = data.starlink2 || {};
+                const q = data.quicknet || {};
                 const mQnRx = document.getElementById('modern-hud-qn-rx');
                 const mQnLines = document.getElementById('modern-hud-qn-lines');
-                const mQnTotGb = document.getElementById('modern-hud-qn-total-gb');
                 const mQnSpeed = document.getElementById('modern-hud-qn-speed');
-                if (mQnRx) mQnRx.innerText = `${(q.total_rx_mbps || 0).toFixed(2)} Mbps`;
-                if (mQnLines) mQnLines.innerText = `${q.active_lines_count || 0}/5 نشطة`;
-                if (mQnTotGb) {
-                    const totGb = q.total_traffic_all_lines_gb ? q.total_traffic_all_lines_gb.toFixed(1) : '0.0';
-                    mQnTotGb.innerText = `📊 تراكمي: ${totGb} GB`;
-                }
-                if (mQnSpeed) mQnSpeed.innerText = `⬆ ${(q.total_tx_mbps || 0).toFixed(1)} Mbps`;
+                const mSl2Rem = document.getElementById('modern-hud-sl2-rem');
+                const mSl2Pct = document.getElementById('modern-hud-sl2-pct');
+                const mSl2Bar = document.getElementById('modern-hud-sl2-bar');
+                const rxVal = s2.current_rx_mbps ?? q.total_rx_mbps ?? 0;
+                const txVal = s2.current_tx_mbps ?? q.total_tx_mbps ?? 0;
+                if (mQnRx) mQnRx.innerText = `⬇ ${rxVal.toFixed(1)} Mbps`;
+                if (mQnSpeed) mQnSpeed.innerText = `⬆ ${txVal.toFixed(1)} Mbps`;
+                if (mSl2Rem) mSl2Rem.innerText = `${(s2.daily_remaining_gb ?? 166.7).toFixed(1)} GB`;
+                if (mSl2Pct) mSl2Pct.innerText = `${(s2.daily_usage_pct || 0).toFixed(1)}% مستهلك`;
+                if (mSl2Bar) mSl2Bar.style.width = `${Math.min(100, s2.daily_usage_pct || 0)}%`;
+                if (mQnLines) mQnLines.innerText = (s2.running || (q.active_lines_count || 0) > 0) ? 'نشط (5TB)' : 'غير متصل';
             }
 
             if (data.subscribers) {
@@ -2260,11 +2536,11 @@
                 const isConnected = l.status === 'connected';
                 const statusBadge = isConnected
                     ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">متصل (${l.uptime})</span>`
-                    : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-500/10 text-gray-400 border border-gray-500/30">معطل بانتظار التفعيل</span>`;
+                    : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30">بانتظار ربط الكيبل (Failover جاهز)</span>`;
 
                 const speedText = isConnected
                     ? `<span class="text-emerald-400 font-bold">${l.rx_mbps.toFixed(1)} Mbps</span> <span class="text-gray-400 text-[10px]">(${l.pct}%)</span>`
-                    : `<span class="text-gray-500 text-[11px] font-cairo">غير مفعل</span>`;
+                    : `<span class="text-amber-300/80 text-[11px] font-cairo">احتياطي ➔ SL1</span>`;
 
                 const ipDisplay = isConnected
                     ? `<span class="text-cyan-400 text-[10px]">${l.local_ip}</span>`
@@ -2441,13 +2717,13 @@
                     serviceIcon = 'fa-solid fa-satellite';
                     serviceBorder = 'border-purple-500/30 text-purple-400 bg-purple-500/10';
                     badgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${serviceBorder} flex items-center gap-1 w-fit">
-                        <i class="${serviceIcon} text-[9px]"></i> Starlink
+                        <i class="${serviceIcon} text-[9px]"></i> Starlink 1
                     </span>`;
                 } else if (item.badge === 'quicknet') {
-                    serviceIcon = 'fa-solid fa-bolt';
+                    serviceIcon = 'fa-solid fa-tower-broadcast';
                     serviceBorder = 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10';
                     badgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${serviceBorder} flex items-center gap-1 w-fit">
-                        <i class="${serviceIcon} text-[9px]"></i> Quicknet
+                        <i class="${serviceIcon} text-[9px]"></i> Starlink 2
                     </span>`;
                 } else if (item.badge === 'hybrid') {
                     serviceIcon = 'fa-solid fa-shuffle';
@@ -3169,7 +3445,6 @@
             let expiringCnt = 0;
             let expiredCnt = 0;
             let disabledCnt = 0;
-            let hybridCnt = 0;
             let qnCnt = 0;
             let starCnt = 0;
 
@@ -3181,8 +3456,7 @@
                 if (u.expiry_badge === 'expiring_soon') expiringCnt++;
                 if (u.expiry_badge === 'expired') expiredCnt++;
 
-                if (u.service_type === 'Hybrid') hybridCnt++;
-                else if (u.service_type === 'Quicknet') qnCnt++;
+                if (u.service_type === 'Starlink2') qnCnt++;
                 else if (u.service_type === 'Starlink') starCnt++;
             });
 
@@ -3204,7 +3478,6 @@
             updateElem('um-cnt-expiring', expiringCnt);
             updateElem('um-cnt-expired', expiredCnt);
             updateElem('um-cnt-disabled', disabledCnt);
-            updateElem('um-cnt-hybrid', hybridCnt);
             updateElem('um-cnt-quicknet', qnCnt);
             updateElem('um-cnt-starlink', starCnt);
 
@@ -3217,8 +3490,7 @@
                 if (umCurrentFilter === 'expiring_soon' && u.expiry_badge !== 'expiring_soon') return false;
                 if (umCurrentFilter === 'expired' && u.expiry_badge !== 'expired') return false;
                 if (umCurrentFilter === 'disabled' && !u.disabled) return false;
-                if (umCurrentFilter === 'hybrid' && u.service_type !== 'Hybrid') return false;
-                if (umCurrentFilter === 'quicknet' && u.service_type !== 'Quicknet') return false;
+                if (umCurrentFilter === 'quicknet' && u.service_type !== 'Starlink2') return false;
                 if (umCurrentFilter === 'starlink' && u.service_type !== 'Starlink') return false;
 
                 if (q) {
@@ -3273,12 +3545,9 @@
             filtered.forEach((u, idx) => {
                 let grpClass = 'bg-gray-800 text-gray-300 border-gray-700';
                 let srvIcon = 'fa-solid fa-network-wired';
-                if (u.service_type === 'Hybrid') {
-                    grpClass = 'bg-amber-500/10 text-amber-300 border-amber-500/30';
-                    srvIcon = 'fa-solid fa-arrows-split-up-and-left';
-                } else if (u.service_type === 'Quicknet') {
+                if (u.service_type === 'Starlink2') {
                     grpClass = 'bg-teal-500/10 text-teal-300 border-teal-500/30';
-                    srvIcon = 'fa-solid fa-bolt';
+                    srvIcon = 'fa-solid fa-tower-broadcast';
                 } else if (u.service_type === 'Starlink') {
                     grpClass = 'bg-purple-500/10 text-purple-300 border-purple-500/30';
                     srvIcon = 'fa-solid fa-satellite-dish';
@@ -3358,6 +3627,11 @@
                                     <span>تغيير</span>
                                 </button>
 
+                                <button onclick="quickSwitchUserStarlink('${u.username}', '${u.service_type === 'Starlink2' ? 'Starlink' : 'Starlink2'}')" title="${u.service_type === 'Starlink2' ? 'نقل سريع إلى ستارلنك 1 (SL1)' : 'نقل سريع إلى ستارلنك 2 (SL2)'}" class="px-2 py-1 rounded-lg ${u.service_type === 'Starlink2' ? 'bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border-purple-500/30' : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border-emerald-500/30'} border text-[11px] font-bold transition flex items-center gap-1">
+                                    <i class="fa-solid fa-right-left text-[9px]"></i>
+                                    <span>${u.service_type === 'Starlink2' ? '➔SL1' : '➔SL2'}</span>
+                                </button>
+
                                 <button onclick="promptToggleStatus('${u.username}', ${u.disabled})" title="${u.disabled ? 'تفعيل الحساب' : 'تعطيل الحساب'}" class="w-7 h-7 rounded-lg ${u.disabled ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20' : 'bg-purple-500/10 text-purple-400 border-purple-500/30 hover:bg-purple-500/20'} border flex items-center justify-center text-xs transition">
                                     <i class="fa-solid ${u.disabled ? 'fa-lock-open' : 'fa-lock'}"></i>
                                 </button>
@@ -3424,23 +3698,28 @@
                         </div>
 
                         <!-- Touch-Friendly Large Mobile Actions -->
-                        <div class="grid grid-cols-3 gap-2 pt-1 border-t border-cyber-border/70">
-                            <button onclick="openRenewModal('${u.username}')" class="py-2 px-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-bold font-cairo flex items-center justify-center gap-1.5 transition active:scale-95">
-                                <i class="fa-solid fa-bolt text-cyan-400 text-xs"></i>
+                        <div class="grid grid-cols-4 gap-1.5 pt-1 border-t border-cyber-border/70">
+                            <button onclick="openRenewModal('${u.username}')" class="py-2 px-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-bold font-cairo flex items-center justify-center gap-1 transition active:scale-95">
+                                <i class="fa-solid fa-bolt text-cyan-400 text-[10px]"></i>
                                 <span>تجديد</span>
                             </button>
 
-                            <button onclick="openChangeModal('${u.username}')" class="py-2 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold font-cairo flex items-center justify-center gap-1.5 transition active:scale-95">
-                                <i class="fa-solid fa-arrows-rotate text-amber-400 text-xs"></i>
+                            <button onclick="openChangeModal('${u.username}')" class="py-2 px-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold font-cairo flex items-center justify-center gap-1 transition active:scale-95">
+                                <i class="fa-solid fa-arrows-rotate text-amber-400 text-[10px]"></i>
                                 <span>تغيير</span>
                             </button>
 
-                            <div class="flex items-center gap-1.5">
+                            <button onclick="quickSwitchUserStarlink('${u.username}', '${u.service_type === 'Starlink2' ? 'Starlink' : 'Starlink2'}')" class="py-2 px-1.5 rounded-xl ${u.service_type === 'Starlink2' ? 'bg-purple-500/20 text-purple-300 border-purple-500/40' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'} border text-xs font-bold font-mono flex items-center justify-center gap-1 transition active:scale-95">
+                                <i class="fa-solid fa-right-left text-[9px]"></i>
+                                <span>${u.service_type === 'Starlink2' ? 'SL1' : 'SL2'}</span>
+                            </button>
+
+                            <div class="flex items-center gap-1">
                                 <button onclick="promptToggleStatus('${u.username}', ${u.disabled})" title="${u.disabled ? 'تفعيل' : 'تعطيل'}" class="flex-1 py-2 rounded-xl ${u.disabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-purple-500/20 text-purple-300 border border-purple-500/40'} text-xs font-bold flex items-center justify-center transition active:scale-95">
                                     <i class="fa-solid ${u.disabled ? 'fa-lock-open' : 'fa-lock'}"></i>
                                 </button>
                                 ${u.is_online ? `
-                                    <button onclick="promptKickUser('${u.username}')" title="فصل الجلسة" class="w-10 py-2 rounded-xl bg-red-500/20 text-red-400 border border-red-500/40 text-xs font-bold flex items-center justify-center transition active:scale-95">
+                                    <button onclick="promptKickUser('${u.username}')" title="فصل الجلسة" class="w-8 py-2 rounded-xl bg-red-500/20 text-red-400 border border-red-500/40 text-xs font-bold flex items-center justify-center transition active:scale-95">
                                         <i class="fa-solid fa-power-off"></i>
                                     </button>
                                 ` : ''}
@@ -3525,45 +3804,31 @@
             let optsHtml = '';
             const cats = umAvailableGroups && umAvailableGroups.length > 0 ? umAvailableGroups : [
                 {
-                    category: "🔄 باقات الهايبرد التلقائي (Hybrid Starlink + Quicknet)",
+                    category: "🛰️ باقات ستارلنك 1 (Starlink 1 - ether1-ISP)",
                     groups: [
-                        {name: "Users-Profile - 2M Hybrid", label: "2M Hybrid"},
-                        {name: "Users-Profile - 5M Hybrid", label: "5M Hybrid"},
-                        {name: "Users-Profile - 8M Hybrid", label: "8M Hybrid"},
-                        {name: "Users-Profile - 10M Hybrid", label: "10M Hybrid"},
-                        {name: "Users-Profile - 15M Hybrid", label: "15M Hybrid"},
-                        {name: "Users-Profile - 20M Hybrid", label: "20M Hybrid"},
-                        {name: "Users-Profile - 25M Hybrid", label: "25M Hybrid"},
-                        {name: "Users-Profile - 30M Hybrid", label: "30M Hybrid"},
-                        {name: "Users-Profile - unlimeted Hybrid", label: "Unlimited Hybrid"}
+                        {name: "Users-Profile-2M", label: "2M SL1"},
+                        {name: "Users-Profile-5M", label: "5M SL1"},
+                        {name: "Users-Profile-8M", label: "8M SL1"},
+                        {name: "Users-Profile-10M", label: "10M SL1"},
+                        {name: "Users-Profile-15M", label: "15M SL1"},
+                        {name: "Users-Profile-20M", label: "20M SL1"},
+                        {name: "Users-Profile-25M", label: "25M SL1"},
+                        {name: "Users-Profile-30M", label: "30M SL1"},
+                        {name: "unlimeted", label: "Unlimited SL1"}
                     ]
                 },
                 {
-                    category: "⚡ باقات كويك نت فقط (Via Quicknet Dedicated)",
+                    category: "📡 باقات ستارلنك 2 (Starlink 2 - ether8-Starlink2)",
                     groups: [
-                        {name: "Users-Profile - 2M Via Quicknet", label: "2M Via Quicknet"},
-                        {name: "Users-Profile - 5M Via Quicknet", label: "5M Via Quicknet"},
-                        {name: "Users-Profile - 8M Via Quicknet", label: "8M Via Quicknet"},
-                        {name: "Users-Profile - 10M Via Quicknet", label: "10M Via Quicknet"},
-                        {name: "Users-Profile - 15M Via Quicknet", label: "15M Via Quicknet"},
-                        {name: "Users-Profile - 20M Via Quicknet", label: "20M Via Quicknet"},
-                        {name: "Users-Profile - 25M Via Quicknet", label: "25M Via Quicknet"},
-                        {name: "Users-Profile - 30M Via Quicknet", label: "30M Via Quicknet"},
-                        {name: "unlimeted Via Quicknet", label: "Unlimited Via Quicknet"}
-                    ]
-                },
-                {
-                    category: "🛰️ باقات ستارلنك فقط (Starlink Dedicated Standard)",
-                    groups: [
-                        {name: "Users-Profile-2M", label: "2M Starlink"},
-                        {name: "Users-Profile-5M", label: "5M Starlink"},
-                        {name: "Users-Profile-8M", label: "8M Starlink"},
-                        {name: "Users-Profile-10M", label: "10M Starlink"},
-                        {name: "Users-Profile-15M", label: "15M Starlink"},
-                        {name: "Users-Profile-20M", label: "20M Starlink"},
-                        {name: "Users-Profile-25M", label: "25M Starlink"},
-                        {name: "Users-Profile-30M", label: "30M Starlink"},
-                        {name: "unlimeted", label: "Unlimited Starlink"}
+                        {name: "Users-Profile - 2M SL2", label: "2M SL2"},
+                        {name: "Users-Profile - 5M SL2", label: "5M SL2"},
+                        {name: "Users-Profile - 8M SL2", label: "8M SL2"},
+                        {name: "Users-Profile - 10M SL2", label: "10M SL2"},
+                        {name: "Users-Profile - 15M SL2", label: "15M SL2"},
+                        {name: "Users-Profile - 20M SL2", label: "20M SL2"},
+                        {name: "Users-Profile - 25M SL2", label: "25M SL2"},
+                        {name: "Users-Profile - 30M SL2", label: "30M SL2"},
+                        {name: "Users-Profile - unlimeted SL2", label: "Unlimited SL2"}
                     ]
                 }
             ];
@@ -3712,14 +3977,13 @@
         function resolveUmGroupClient(tier, service) {
             if (!UM_TIERS.includes(tier)) return "";
             if (service === "Starlink") return tier === "unlimeted" ? "unlimeted" : `Users-Profile-${tier}`;
-            if (service === "Quicknet") return tier === "unlimeted" ? "unlimeted Via Quicknet" : `Users-Profile - ${tier} Via Quicknet`;
-            if (service === "Hybrid") return `Users-Profile - ${tier} Hybrid`;
+            if (service === "Starlink2") return `Users-Profile - ${tier} SL2`;
             return "";
         }
 
         function extractUmServiceTierClient(groupName) {
             const g = (groupName || "").trim();
-            for (const srv of ["Hybrid", "Quicknet", "Starlink"]) {
+            for (const srv of ["Starlink2", "Starlink"]) {
                 for (const tier of UM_TIERS) {
                     if (resolveUmGroupClient(tier, srv) === g) return { service: srv, tier };
                 }
@@ -4017,6 +4281,171 @@
             if (overlay) overlay.classList.remove('hidden');
             showToast("🔒 تم قفل المنظومة وتسجيل الخروج", "logout");
             playChime('logout');
+        }
+
+        // ==========================================
+        // Dual-Starlink Pro Controls & PCQ Monitor
+        // ==========================================
+        function renderPcqQueues(queues) {
+            const container = document.getElementById('pcq-queues-grid');
+            if (!container) return;
+            if (!queues || queues.length === 0) {
+                container.innerHTML = '<div class="col-span-full text-center text-gray-500 py-3 font-cairo">لا توجد بيانات كيو متاحة</div>';
+                return;
+            }
+            container.innerHTML = queues.map(q => {
+                const isSl2 = q.service === 'Starlink2';
+                const border = isSl2 ? 'border-emerald-500/30 bg-emerald-950/20' : 'border-purple-500/30 bg-purple-950/20';
+                const titleColor = isSl2 ? 'text-emerald-300' : 'text-purple-300';
+                const activeCls = q.pcq_active > 0 ? 'text-cyan-300 font-bold' : 'text-gray-500';
+                return `
+                    <div class="p-2.5 rounded-xl border ${border} flex flex-col justify-between gap-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-bold ${titleColor} truncate">${q.name}</span>
+                            <span class="text-[10px] ${activeCls}">${q.pcq_active} PCQ</span>
+                        </div>
+                        <div class="text-[11px] font-bold text-white">⬇ ${q.dl_mbps.toFixed(1)}M <span class="text-gray-500">/</span> ⬆ ${q.ul_mbps.toFixed(1)}M</div>
+                        <div class="flex items-center justify-between text-[9px] text-gray-400">
+                            <span>${q.dl_gb.toFixed(1)} GB</span>
+                            <span>${q.target}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function runWanPingTest() {
+            const btn = document.getElementById('btn-wan-ping');
+            const box = document.getElementById('wan-ping-result-box');
+            const el1 = document.getElementById('wan-ping-sl1');
+            const el2 = document.getElementById('wan-ping-sl2');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الفحص...</span>'; }
+            try {
+                const res = await fetch('/api/wan/ping-test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ host: '8.8.8.8', auth_token: getAuthToken() })
+                });
+                const r = await res.json();
+                if (!r.success) {
+                    if (r.message && r.message.includes('غير مصرح')) { promptReAuth(() => runWanPingTest()); return; }
+                    showToast(`❌ ${r.message}`, 'error');
+                    return;
+                }
+                if (box) box.classList.remove('hidden');
+                if (el1) el1.innerText = `🛰️ SL1: ${r.sl1.avg_rtt} (فقدان ${r.sl1.loss_pct}%)`;
+                if (el2) el2.innerText = `📡 SL2: ${r.sl2.avg_rtt} (فقدان ${r.sl2.loss_pct}%)`;
+                showToast(`✅ SL1: ${r.sl1.avg_rtt} | SL2: ${r.sl2.avg_rtt}`, 'login');
+            } catch (e) {
+                showToast(`❌ خطأ: ${e.message}`, 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-wave-square"></i> <span>فحص البينغ للصحنين</span>'; }
+            }
+        }
+
+        function openCreateUserModal() {
+            const grpSelect = document.getElementById('create-u-group');
+            const cats = (umAvailableGroups && umAvailableGroups.length > 0) ? umAvailableGroups : [
+                { category: '🛰️ ستارلنك 1 (SL1)', groups: UM_TIERS.map(t => ({ name: resolveUmGroupClient(t, 'Starlink'), label: `${t} SL1` })) },
+                { category: '📡 ستارلنك 2 (SL2)', groups: UM_TIERS.map(t => ({ name: resolveUmGroupClient(t, 'Starlink2'), label: `${t} SL2` })) }
+            ];
+            grpSelect.innerHTML = cats.map(c => `<optgroup label="${c.category}">` + c.groups.map(g => `<option value="${g.name}">${g.label} (${g.name})</option>`).join('') + '</optgroup>').join('');
+            document.getElementById('create-u-name').value = '';
+            document.getElementById('create-u-pass').value = '';
+            document.getElementById('create-u-comment').value = '';
+            document.getElementById('um-create-modal').classList.remove('hidden');
+        }
+
+        function closeCreateUserModal() {
+            document.getElementById('um-create-modal').classList.add('hidden');
+        }
+
+        async function confirmCreateUser() {
+            const username = document.getElementById('create-u-name').value.trim();
+            const password = document.getElementById('create-u-pass').value.trim();
+            const comment = document.getElementById('create-u-comment').value.trim();
+            const group = document.getElementById('create-u-group').value;
+            const profile = document.getElementById('create-u-profile').value;
+            const btn = document.getElementById('create-u-confirm-btn');
+            if (!username || !password) { showToast('⚠️ يرجى إدخال اسم المستخدم وكلمة المرور', 'error'); return; }
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/usermanager/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, comment, group, profile, auth_token: getAuthToken() })
+                });
+                const r = await res.json();
+                if (r.success) {
+                    showToast(`➕ ${r.message}`, 'login');
+                    closeCreateUserModal();
+                    await fetchUmSubscribers();
+                } else {
+                    if (r.message && r.message.includes('غير مصرح')) { promptReAuth(() => confirmCreateUser()); return; }
+                    showToast(`❌ ${r.message}`, 'error');
+                }
+            } catch (e) {
+                showToast(`❌ ${e.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function quickSwitchUserStarlink(username, targetService) {
+            const label = targetService === 'Starlink' ? 'ستارلنك 1 (SL1)' : 'ستارلنك 2 (SL2)';
+            try {
+                const res = await fetch('/api/usermanager/quick-switch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, target_service: targetService, kick: true, auth_token: getAuthToken() })
+                });
+                const r = await res.json();
+                if (r.success) {
+                    showToast(`🔀 ${r.message}`, 'login');
+                    await fetchUmSubscribers();
+                } else {
+                    if (r.message && r.message.includes('غير مصرح')) { promptReAuth(() => quickSwitchUserStarlink(username, targetService)); return; }
+                    showToast(`❌ فشل النقل إلى ${label}: ${r.message}`, 'error');
+                }
+            } catch (e) {
+                showToast(`❌ ${e.message}`, 'error');
+            }
+        }
+
+        function openCalibrateModal(dish = 'sl1') {
+            document.getElementById('cal-dish-select').value = dish;
+            const currentVal = dish === 'sl2'
+                ? (telemetryState?.starlink2?.monthly_used_gb || 0)
+                : (telemetryState?.starlink?.monthly_used_gb || 0);
+            document.getElementById('cal-gb-input').value = currentVal;
+            document.getElementById('quota-calibrate-modal').classList.remove('hidden');
+        }
+
+        function closeCalibrateModal() {
+            document.getElementById('quota-calibrate-modal').classList.add('hidden');
+        }
+
+        async function confirmCalibrateQuota() {
+            const dish = document.getElementById('cal-dish-select').value;
+            const monthly_used_gb = parseFloat(document.getElementById('cal-gb-input').value || '0');
+            try {
+                const res = await fetch('/api/quota/calibrate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ dish, monthly_used_gb, auth_token: getAuthToken() })
+                });
+                const r = await res.json();
+                if (r.success) {
+                    showToast(`🎚️ ${r.message}`, 'login');
+                    closeCalibrateModal();
+                    fetchTelemetryRest();
+                } else {
+                    if (r.message && r.message.includes('غير مصرح')) { promptReAuth(() => confirmCalibrateQuota()); return; }
+                    showToast(`❌ ${r.message}`, 'error');
+                }
+            } catch (e) {
+                showToast(`❌ ${e.message}`, 'error');
+            }
         }
 
         // Init on page load
