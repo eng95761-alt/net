@@ -169,45 +169,31 @@ def translate_log_message(topic: str, msg: str) -> dict:
 
 AVAILABLE_UM_GROUPS = [
     {
-        "category": "🔄 باقات الهايبرد التلقائي (Hybrid Starlink + Quicknet)",
+        "category": "🛰️ باقات ستارلنك 1 (Starlink 1 - ether1-ISP)",
         "groups": [
-            {"name": "Users-Profile - 2M Hybrid", "label": "2M Hybrid"},
-            {"name": "Users-Profile - 5M Hybrid", "label": "5M Hybrid"},
-            {"name": "Users-Profile - 8M Hybrid", "label": "8M Hybrid"},
-            {"name": "Users-Profile - 10M Hybrid", "label": "10M Hybrid"},
-            {"name": "Users-Profile - 15M Hybrid", "label": "15M Hybrid"},
-            {"name": "Users-Profile - 20M Hybrid", "label": "20M Hybrid"},
-            {"name": "Users-Profile - 25M Hybrid", "label": "25M Hybrid"},
-            {"name": "Users-Profile - 30M Hybrid", "label": "30M Hybrid"},
-            {"name": "Users-Profile - unlimeted Hybrid", "label": "Unlimited Hybrid"}
+            {"name": "Users-Profile-2M", "label": "2M SL1"},
+            {"name": "Users-Profile-5M", "label": "5M SL1"},
+            {"name": "Users-Profile-8M", "label": "8M SL1"},
+            {"name": "Users-Profile-10M", "label": "10M SL1"},
+            {"name": "Users-Profile-15M", "label": "15M SL1"},
+            {"name": "Users-Profile-20M", "label": "20M SL1"},
+            {"name": "Users-Profile-25M", "label": "25M SL1"},
+            {"name": "Users-Profile-30M", "label": "30M SL1"},
+            {"name": "unlimeted", "label": "Unlimited SL1"}
         ]
     },
     {
-        "category": "⚡ باقات كويك نت فقط (Via Quicknet Dedicated)",
+        "category": "📡 باقات ستارلنك 2 (Starlink 2 - ether8-Starlink2)",
         "groups": [
-            {"name": "Users-Profile - 2M Via Quicknet", "label": "2M Via Quicknet"},
-            {"name": "Users-Profile - 5M Via Quicknet", "label": "5M Via Quicknet"},
-            {"name": "Users-Profile - 8M Via Quicknet", "label": "8M Via Quicknet"},
-            {"name": "Users-Profile - 10M Via Quicknet", "label": "10M Via Quicknet"},
-            {"name": "Users-Profile - 15M Via Quicknet", "label": "15M Via Quicknet"},
-            {"name": "Users-Profile - 20M Via Quicknet", "label": "20M Via Quicknet"},
-            {"name": "Users-Profile - 25M Via Quicknet", "label": "25M Via Quicknet"},
-            {"name": "Users-Profile - 30M Via Quicknet", "label": "30M Via Quicknet"},
-            {"name": "unlimeted Via Quicknet", "label": "Unlimited Via Quicknet"}
-        ]
-    },
-    {
-        "category": "🛰️ باقات ستارلنك فقط (Starlink Dedicated Standard)",
-        "groups": [
-            {"name": "Users-Profile-2M", "label": "2M Starlink"},
-            {"name": "Users-Profile-5M", "label": "5M Starlink"},
-            {"name": "Users-Profile-8M", "label": "8M Starlink"},
-            {"name": "Users-Profile-10M", "label": "10M Starlink"},
-            {"name": "Users-Profile-15M", "label": "15M Starlink"},
-            {"name": "Users-Profile-20M", "label": "20M Starlink"},
-            {"name": "Users-Profile-25M", "label": "25M Starlink"},
-            {"name": "Users-Profile-30M", "label": "30M Starlink"},
-            {"name": "unlimeted", "label": "Unlimited Starlink"}
+            {"name": "Users-Profile - 2M SL2", "label": "2M SL2"},
+            {"name": "Users-Profile - 5M SL2", "label": "5M SL2"},
+            {"name": "Users-Profile - 8M SL2", "label": "8M SL2"},
+            {"name": "Users-Profile - 10M SL2", "label": "10M SL2"},
+            {"name": "Users-Profile - 15M SL2", "label": "15M SL2"},
+            {"name": "Users-Profile - 20M SL2", "label": "20M SL2"},
+            {"name": "Users-Profile - 25M SL2", "label": "25M SL2"},
+            {"name": "Users-Profile - 30M SL2", "label": "30M SL2"},
+            {"name": "Users-Profile - unlimeted SL2", "label": "Unlimited SL2"}
         ]
     }
 ]
@@ -224,15 +210,13 @@ def resolve_um_group(tier: str, service: str) -> str:
         return ""
     if service == "Starlink":
         return "unlimeted" if tier == "unlimeted" else f"Users-Profile-{tier}"
-    if service == "Quicknet":
-        return "unlimeted Via Quicknet" if tier == "unlimeted" else f"Users-Profile - {tier} Via Quicknet"
-    if service == "Hybrid":
-        return f"Users-Profile - {tier} Hybrid"
+    if service == "Starlink2":
+        return f"Users-Profile - {tier} SL2"
     return ""
 
 def extract_um_service_tier(group_name: str):
     g = (group_name or "").strip()
-    for srv in ("Hybrid", "Quicknet", "Starlink"):
+    for srv in ("Starlink2", "Starlink"):
         for tier in UM_TIERS:
             if resolve_um_group(tier, srv) == g:
                 return srv, tier
@@ -279,19 +263,53 @@ telemetry_data: Dict[str, Any] = {
     },
     "starlink": {
         "interface": "ether1-ISP",
+        "ip_address": "--",
+        "gateway": "192.168.4.1",
+        "running": False,
         "current_rx_mbps": 0.0,
         "current_tx_mbps": 0.0,
-        "daily_limit_gb": 150.0,
+        "daily_limit_gb": 166.7,
         "daily_used_gb": 0.0,
+        "daily_rx_gb": 0.0,
+        "daily_tx_gb": 0.0,
         "daily_used_gib": 0.0,
-        "daily_remaining_gb": 150.0,
+        "daily_remaining_gb": 166.7,
         "daily_usage_pct": 0.0,
+        "monthly_limit_gb": 5000.0,
+        "monthly_used_gb": 0.0,
+        "monthly_remaining_gb": 5000.0,
+        "monthly_usage_pct": 0.0,
         "raw_current_bytes": 0,
         "raw_midnight_bytes": 0,
         "status": "NORMAL",
         "quota_exceeded": False,
         "seconds_to_midnight": 0,
-        "accounting_note": "حساب دقيق بالجيجابايت العشري القياسي (1GB = 1,000,000,000 Bytes)"
+        "accounting_note": "حصة 5TB شهرياً (~166.7GB يومياً) لستارلنك 1"
+    },
+    "starlink2": {
+        "interface": "ether8-Starlink2",
+        "ip_address": "--",
+        "gateway": "192.168.3.1",
+        "running": False,
+        "current_rx_mbps": 0.0,
+        "current_tx_mbps": 0.0,
+        "daily_limit_gb": 166.7,
+        "daily_used_gb": 0.0,
+        "daily_rx_gb": 0.0,
+        "daily_tx_gb": 0.0,
+        "daily_used_gib": 0.0,
+        "daily_remaining_gb": 166.7,
+        "daily_usage_pct": 0.0,
+        "monthly_limit_gb": 5000.0,
+        "monthly_used_gb": 0.0,
+        "monthly_remaining_gb": 5000.0,
+        "monthly_usage_pct": 0.0,
+        "raw_current_bytes": 0,
+        "raw_midnight_bytes": 0,
+        "status": "NORMAL",
+        "quota_exceeded": False,
+        "seconds_to_midnight": 0,
+        "accounting_note": "حصة 5TB شهرياً (~166.7GB يومياً) لستارلنك 2"
     },
     "quicknet": {
         "total_rx_mbps": 0.0,
@@ -299,15 +317,12 @@ telemetry_data: Dict[str, Any] = {
         "total_traffic_all_lines_gb": 0.0,
         "total_rx_all_lines_gb": 0.0,
         "total_tx_all_lines_gb": 0.0,
-        "active_lines_count": 3,
+        "active_lines_count": 0,
         "lines": [
-            {"id": 1, "name": "Line 1 (pppoe-out1)", "interface": "pppoe-out1", "user": "ali.nael", "rx_mbps": 0.0, "tx_mbps": 0.0, "rx_total_gb": 0.0, "tx_total_gb": 0.0, "total_data_gb": 0.0, "pct": 33.3, "status": "running", "uptime": "--", "local_ip": "--", "expiry": "تجديد شهري"},
-            {"id": 2, "name": "Line 2 (pppoe-out2)", "interface": "pppoe-out2", "user": "k@1234", "rx_mbps": 0.0, "tx_mbps": 0.0, "rx_total_gb": 0.0, "tx_total_gb": 0.0, "total_data_gb": 0.0, "pct": 33.3, "status": "running", "uptime": "--", "local_ip": "--", "expiry": "تجديد شهري"},
-            {"id": 3, "name": "Line 3 (pppoe-out3)", "interface": "pppoe-out3", "user": "m@232", "rx_mbps": 0.0, "tx_mbps": 0.0, "rx_total_gb": 0.0, "tx_total_gb": 0.0, "total_data_gb": 0.0, "pct": 33.4, "status": "running", "uptime": "--", "local_ip": "--", "expiry": "تجديد شهري"},
-            {"id": 4, "name": "Line 4 (pppoe-out4)", "interface": "pppoe-out4", "user": "user4", "rx_mbps": 0.0, "tx_mbps": 0.0, "rx_total_gb": 0.0, "tx_total_gb": 0.0, "total_data_gb": 0.0, "pct": 0.0, "status": "disabled", "uptime": "--", "local_ip": "--", "expiry": "غير مفعل"},
-            {"id": 5, "name": "Line 5 (pppoe-out5)", "interface": "pppoe-out5", "user": "user5", "rx_mbps": 0.0, "tx_mbps": 0.0, "rx_total_gb": 0.0, "tx_total_gb": 0.0, "total_data_gb": 0.0, "pct": 0.0, "status": "disabled", "uptime": "--", "local_ip": "--", "expiry": "غير مفعل"}
+            {"id": 1, "name": "Starlink 2 (ether8-Starlink2)", "interface": "ether8-Starlink2", "user": "حصة 5TB شهرياً", "rx_mbps": 0.0, "tx_mbps": 0.0, "rx_total_gb": 0.0, "tx_total_gb": 0.0, "total_data_gb": 0.0, "pct": 100.0, "status": "standby", "uptime": "--", "local_ip": "--", "expiry": "جاهز على ether8"}
         ]
     },
+    "queues": [],
     "subscribers": {
         "total_active": 0,
         "starlink_count": 0,
@@ -352,17 +367,138 @@ def extract_key_val(output: str, key: str, default: str = "") -> str:
     return m.group(1).strip() if m else default
 
 
+QUOTA_STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".quota_state.json")
+
+
 class RouterMonitorWorker:
     def __init__(self):
         self.ssh = None
         self.running = True
         self.cached_baseline_rx = None
+        self.baseline_date = None
+        self.sl2_baseline_rx = None
+        self.quota_state = self._load_quota_state()
         self.cached_scripts = []
         self.last_scripts_fetch = 0
         self.cached_um_subscribers = []
         self.last_um_fetch = 0
         self.cmd_lock = threading.Lock()
         self.last_connect_attempt = 0
+
+    def _load_quota_state(self) -> Dict[str, Any]:
+        default_state = {
+            "day_date": "",
+            "month_key": "",
+            "sl1": {"day_rx_base": None, "day_tx_base": None, "month_offset_gb": 0.0, "month_ref_bytes": None},
+            "sl2": {"day_rx_base": None, "day_tx_base": None, "month_offset_gb": 0.0, "month_ref_bytes": None},
+        }
+        try:
+            if os.path.exists(QUOTA_STATE_FILE):
+                with open(QUOTA_STATE_FILE, "r", encoding="utf-8") as f:
+                    loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    default_state.update(loaded)
+        except Exception as e:
+            logger.warning(f"Failed to load quota state: {e}")
+        return default_state
+
+    def _save_quota_state(self):
+        try:
+            with open(QUOTA_STATE_FILE, "w", encoding="utf-8") as f:
+                json.dump(self.quota_state, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            logger.warning(f"Failed to save quota state: {e}")
+
+    def _update_starlink_quota(self, key: str, target_dict: dict, rx_bytes: int, tx_bytes: int, local_date_str: str, month_key: str, secs_to_midnight: int):
+        st = self.quota_state.setdefault(key, {"day_rx_base": None, "day_tx_base": None, "month_offset_gb": 0.0, "month_ref_bytes": None})
+        tot_bytes = rx_bytes + tx_bytes
+        changed = False
+
+        if self.quota_state.get("day_date") != local_date_str:
+            self.quota_state["day_date"] = local_date_str
+            for k_reset in ("sl1", "sl2"):
+                self.quota_state.setdefault(k_reset, {})["day_rx_base"] = None
+                self.quota_state[k_reset]["day_tx_base"] = None
+            changed = True
+
+        if st.get("day_rx_base") is None or rx_bytes < st["day_rx_base"]:
+            st["day_rx_base"] = rx_bytes
+            changed = True
+        if st.get("day_tx_base") is None or tx_bytes < st["day_tx_base"]:
+            st["day_tx_base"] = tx_bytes
+            changed = True
+
+        # Monthly tracker (preserves delta across router reboots via accumulated offset)
+        if self.quota_state.get("month_key") != month_key:
+            self.quota_state["month_key"] = month_key
+            for k_reset in ("sl1", "sl2"):
+                self.quota_state.setdefault(k_reset, {})["month_offset_gb"] = 0.0
+                self.quota_state[k_reset]["month_ref_bytes"] = None
+            changed = True
+
+        if st.get("month_ref_bytes") is None:
+            st["month_ref_bytes"] = tot_bytes
+            changed = True
+        elif tot_bytes < st["month_ref_bytes"]:
+            # Router counter reset/reboot: keep already accumulated delta before adding new counter
+            st["month_ref_bytes"] = tot_bytes
+            changed = True
+        else:
+            delta_m = (tot_bytes - st["month_ref_bytes"]) / 1000000000.0
+            if delta_m >= 0.05:
+                st["month_offset_gb"] = round(float(st.get("month_offset_gb", 0.0)) + delta_m, 3)
+                st["month_ref_bytes"] = tot_bytes
+                changed = True
+
+        if changed:
+            self._save_quota_state()
+
+        d_rx_bytes = max(0, rx_bytes - int(st["day_rx_base"]))
+        d_tx_bytes = max(0, tx_bytes - int(st["day_tx_base"]))
+        d_tot_bytes = d_rx_bytes + d_tx_bytes
+
+        daily_rx_gb = round(d_rx_bytes / 1000000000.0, 2)
+        daily_tx_gb = round(d_tx_bytes / 1000000000.0, 2)
+        daily_used_gb = round(d_tot_bytes / 1000000000.0, 2)
+        daily_used_gib = round(d_tot_bytes / (1024.0 ** 3), 2)
+        daily_limit = 166.7
+        rem_gb = max(0.0, round(daily_limit - daily_used_gb, 2))
+        used_pct = min(100.0, round((daily_used_gb / daily_limit) * 100.0, 1))
+
+        # Monthly values (5 TB = 5000 GB)
+        pending_m_delta = max(0, tot_bytes - int(st["month_ref_bytes"])) / 1000000000.0
+        monthly_used_gb = round(float(st.get("month_offset_gb", 0.0)) + pending_m_delta, 2)
+        monthly_limit = 5000.0
+        monthly_rem_gb = max(0.0, round(monthly_limit - monthly_used_gb, 2))
+        monthly_pct = min(100.0, round((monthly_used_gb / monthly_limit) * 100.0, 1))
+
+        if not target_dict.get("running", True) and tot_bytes == 0:
+            q_status = "OFFLINE"
+        elif daily_used_gb >= 165.0 or monthly_pct >= 98.0:
+            q_status = "CRITICAL"
+        elif daily_used_gb >= 135.0 or monthly_pct >= 85.0:
+            q_status = "WARNING"
+        else:
+            q_status = "NORMAL"
+
+        target_dict.update({
+            "daily_limit_gb": daily_limit,
+            "daily_rx_gb": daily_rx_gb,
+            "daily_tx_gb": daily_tx_gb,
+            "daily_used_gb": daily_used_gb,
+            "daily_used_gib": daily_used_gib,
+            "daily_remaining_gb": rem_gb,
+            "daily_usage_pct": used_pct,
+            "monthly_limit_gb": monthly_limit,
+            "monthly_used_gb": monthly_used_gb,
+            "monthly_remaining_gb": monthly_rem_gb,
+            "monthly_usage_pct": monthly_pct,
+            "raw_current_bytes": tot_bytes,
+            "raw_midnight_bytes": int(st["day_rx_base"]) + int(st["day_tx_base"]),
+            "status": q_status,
+            "quota_exceeded": daily_used_gb >= 166.7 or monthly_used_gb >= 5000.0,
+            "seconds_to_midnight": secs_to_midnight,
+        })
 
     def fetch_scripts(self):
         if not self.ssh or (self.ssh.get_transport() and not self.ssh.get_transport().is_active()):
@@ -574,7 +710,7 @@ class RouterMonitorWorker:
                 live_upload_mbps = active_s.get("upload_mbps", 0.0) if active_s else 0.0
 
                 # Classify service type
-                srv_type = "Hybrid" if "Hybrid" in raw_group else ("Quicknet" if "Quicknet" in raw_group else "Starlink")
+                srv_type = "Starlink2" if "SL2" in raw_group else "Starlink"
                 
                 parsed_users.append({
                     "username": uname,
@@ -664,24 +800,20 @@ class RouterMonitorWorker:
                 return
 
         try:
-            # High-performance batch command with clean delimiters
+            # High-performance batch command for Dual Starlink (ether1-ISP + ether8-Starlink2)
             cmd = (
-                "/interface monitor-traffic ether1-ISP,pppoe-out1,pppoe-out2,pppoe-out3,pppoe-out4,pppoe-out5 once; "
-                ':put "===QN_BYTES==="; '
-                ':foreach i in={"pppoe-out1";"pppoe-out2";"pppoe-out3";"pppoe-out4";"pppoe-out5"} do={ :local itm [/interface find name=$i]; :if ([:len $itm] > 0) do={ :put ($i . ":" . [/interface get $itm rx-byte] . ":" . [/interface get $itm tx-byte]) } else={ :put ($i . ":0:0") } }; '
+                "/interface monitor-traffic ether1-ISP,ether8-Starlink2 once; "
+                ':put "===WAN_BYTES==="; '
+                ':foreach i in={"ether1-ISP";"ether8-Starlink2"} do={ :local itm [/interface find name=$i]; :if ([:len $itm] > 0) do={ :put ($i . ":" . [/interface get $itm rx-byte] . ":" . [/interface get $itm tx-byte] . ":" . [/interface get $itm running]) } else={ :put ($i . ":0:0:false") } }; '
                 ':put "===SUB_TRAFFIC==="; '
                 "/interface monitor-traffic [find type=\"pppoe-in\"] once; "
-                ':put "===STARLINK_VARS==="; '
-                ':global StarlinkMidnightRX; :put ("MIDNIGHT_RX: " . $StarlinkMidnightRX); '
-                ':global StarlinkQuotaExceeded; :put ("QUOTA_EXCEEDED: " . $StarlinkQuotaExceeded); '
-                ':put ("CURRENT_RX: " . [/interface get [find name="ether1-ISP"] rx-byte]); '
-                ':put "===HYBRID_USERS==="; '
-                ':foreach u in=[/user-manager/user find group~"Hybrid"] do={ :put ("HYB_USER:" . [/user-manager/user get $u name]) }; '
-                ':put "===PPPOE_CLIENT_MON==="; '
-                "/interface/pppoe-client monitor pppoe-out1,pppoe-out2,pppoe-out3,pppoe-out4,pppoe-out5 once; "
+                ':put "===DHCP_MON==="; '
+                "/ip/dhcp-client/print detail where !disabled; "
                 ':put "===RESOURCE==="; '
                 "/system resource print; "
                 "/system health print; "
+                ':put "===QUEUES==="; '
+                "/queue simple print stats terse without-paging; "
                 ':put "===ACTIVE_PPP==="; '
                 "/ppp active print detail; "
                 ':put "===LOG_START==="; :local logs [/log find]; :local total [:len $logs]; :local s 0; :if ($total > 15) do={ :set s ($total - 15) }; :for i from=$s to=($total - 1) do={ :local id ($logs->$i); :put (([/log get $id time]) . " # " . ([/log get $id topics]) . " # " . ([/log get $id message])) }; :put "===LOG_END===";'
@@ -694,8 +826,8 @@ class RouterMonitorWorker:
             current_ts = time.time()
             telemetry_data["timestamp"] = current_ts
 
-            # 1. Parse Traffic Monitor for WANs (Starlink + Quicknet 5 lines)
-            wan_mon = raw_out.split("===QN_BYTES===")[0] if "===QN_BYTES===" in raw_out else raw_out
+            # 1. Parse Traffic Monitor for Dual Starlink (ether1-ISP & ether8-Starlink2)
+            wan_mon = raw_out.split("===WAN_BYTES===")[0] if "===WAN_BYTES===" in raw_out else raw_out
             first_block = wan_mon.split("/interface monitor-traffic")[0] if "/interface monitor-traffic" in wan_mon else wan_mon
             rx_rates = {}
             tx_rates = {}
@@ -706,122 +838,116 @@ class RouterMonitorWorker:
             if rx_m and tx_m:
                 rx_vals = [p for p in rx_m.group(1).split() if p]
                 tx_vals = [p for p in tx_m.group(1).split() if p]
-                names = ["ether1-ISP", "pppoe-out1", "pppoe-out2", "pppoe-out3", "pppoe-out4", "pppoe-out5"]
+                names = ["ether1-ISP", "ether8-Starlink2"]
                 for i, n in enumerate(names):
                     if i < len(rx_vals):
                         rx_rates[n] = parse_bandwidth_bps(rx_vals[i])
                     if i < len(tx_vals):
                         tx_rates[n] = parse_bandwidth_bps(tx_vals[i])
 
-            # Update Starlink rates (Download = RX, Upload = TX)
+            # Starlink 1 rates
             star_rx = rx_rates.get("ether1-ISP", 0.0)
             star_tx = tx_rates.get("ether1-ISP", 0.0)
             telemetry_data["starlink"]["current_rx_mbps"] = round(star_rx, 2)
             telemetry_data["starlink"]["current_tx_mbps"] = round(star_tx, 2)
 
-            # 2. Parse Quicknet Cumulative Hardware Byte Counters (Total Data Transferred)
-            qn_bytes_map = {}
-            if "===QN_BYTES===" in raw_out and "===SUB_TRAFFIC===" in raw_out:
-                qn_b_chunk = raw_out.split("===QN_BYTES===")[1].split("===SUB_TRAFFIC===")[0]
-                for qb_line in qn_b_chunk.strip().split("\n"):
-                    qb_line = qb_line.strip()
-                    if ":" in qb_line:
-                        parts = qb_line.split(":")
-                        if len(parts) >= 3:
+            # 2. Parse WAN Cumulative Byte Counters & Running State
+            wan_bytes_map = {}
+            if "===WAN_BYTES===" in raw_out and "===SUB_TRAFFIC===" in raw_out:
+                wb_chunk = raw_out.split("===WAN_BYTES===")[1].split("===SUB_TRAFFIC===")[0]
+                for wb_line in wb_chunk.strip().split("\n"):
+                    wb_line = wb_line.strip()
+                    if ":" in wb_line:
+                        parts = wb_line.split(":")
+                        if len(parts) >= 4:
                             if_name = parts[0].strip()
                             try:
-                                rx_b = int(parts[1].strip())
-                                tx_b = int(parts[2].strip())
-                                qn_bytes_map[if_name] = {"rx_bytes": rx_b, "tx_bytes": tx_b}
+                                wan_bytes_map[if_name] = {
+                                    "rx_bytes": int(parts[1].strip()),
+                                    "tx_bytes": int(parts[2].strip()),
+                                    "running": parts[3].strip().lower() == "true"
+                                }
                             except ValueError:
                                 pass
 
-            # 3. Parse Quicknet PPPoE Client Monitor (Uptime, Local IP, Status for all 5 lines)
-            pppoe_mon_section = ""
-            if "===PPPOE_CLIENT_MON===" in raw_out and "===RESOURCE===" in raw_out:
-                pppoe_mon_section = raw_out.split("===PPPOE_CLIENT_MON===")[1].split("===RESOURCE===")[0]
+            # 3. Parse DHCP client details for SL1 & SL2 IPs & Gateways
+            sl1_ip = "--"
+            sl1_gw = "192.168.4.1"
+            sl2_ip = "--"
+            sl2_gw = "192.168.3.1"
+            sl2_status = "standby"
+            if "===DHCP_MON===" in raw_out and "===RESOURCE===" in raw_out:
+                dhcp_chunk = raw_out.split("===DHCP_MON===")[1].split("===RESOURCE===")[0]
+                for db in re.split(r"\n\s*\d+\s+", "\n" + dhcp_chunk):
+                    if "ether1-ISP" in db and "status=bound" in db:
+                        ad_m = re.search(r"(?<![-\w])address=([0-9./]+)", db)
+                        gw_m = re.search(r"(?<![-\w])gateway=([0-9.]+)", db)
+                        if ad_m:
+                            sl1_ip = ad_m.group(1)
+                        if gw_m:
+                            sl1_gw = gw_m.group(1)
+                    if "ether8-Starlink2" in db:
+                        st_m = re.search(r"status=([^\s]+)", db)
+                        ad_m = re.search(r"(?<![-\w])address=([0-9./]+)", db)
+                        gw_m = re.search(r"(?<![-\w])gateway=([0-9.]+)", db)
+                        if st_m and st_m.group(1) == "bound":
+                            sl2_status = "connected"
+                        if ad_m:
+                            sl2_ip = ad_m.group(1)
+                        if gw_m:
+                            sl2_gw = gw_m.group(1)
 
-            statuses_m = re.search(r"status:\s*([^\r\n]+)", pppoe_mon_section)
-            uptimes_m = re.search(r"uptime:\s*([^\r\n]+)", pppoe_mon_section)
-            addrs_m = re.search(r"local-address:\s*([^\r\n]+)", pppoe_mon_section)
+            sl1_info = wan_bytes_map.get("ether1-ISP", {"rx_bytes": 0, "tx_bytes": 0, "running": False})
+            sl2_rx = rx_rates.get("ether8-Starlink2", 0.0)
+            sl2_tx = tx_rates.get("ether8-Starlink2", 0.0)
+            sl2_info = wan_bytes_map.get("ether8-Starlink2", {"rx_bytes": 0, "tx_bytes": 0, "running": False})
+            if sl2_info["running"] and sl2_status == "standby":
+                sl2_status = "connected"
 
-            status_tokens = statuses_m.group(1).split() if statuses_m else []
-            uptime_tokens = uptimes_m.group(1).split() if uptimes_m else []
-            addr_tokens = addrs_m.group(1).split() if addrs_m else []
+            telemetry_data["starlink"]["ip_address"] = sl1_ip
+            telemetry_data["starlink"]["gateway"] = sl1_gw
+            telemetry_data["starlink"]["running"] = sl1_info["running"]
 
-            known_users = ["ali.nael", "k@1234", "m@232", "user4", "user5"]
-            quicknet_lines = []
-            total_q_rx = 0.0
-            total_q_tx = 0.0
-            active_lines_count = 0
-            conn_idx = 0
+            telemetry_data["starlink2"]["ip_address"] = sl2_ip
+            telemetry_data["starlink2"]["gateway"] = sl2_gw
+            telemetry_data["starlink2"]["running"] = sl2_info["running"]
+            telemetry_data["starlink2"]["current_rx_mbps"] = round(sl2_rx, 2)
+            telemetry_data["starlink2"]["current_tx_mbps"] = round(sl2_tx, 2)
 
-            for idx in range(5):
-                line_name = f"pppoe-out{idx+1}"
-                r_rate = rx_rates.get(line_name, 0.0)
-                t_rate = tx_rates.get(line_name, 0.0)
-                st = status_tokens[idx] if idx < len(status_tokens) else ("disabled" if idx >= 3 else "connected")
+            sl2_rx_gb = round(sl2_info["rx_bytes"] / 1000000000.0, 2)
+            sl2_tx_gb = round(sl2_info["tx_bytes"] / 1000000000.0, 2)
+            sl2_tot_gb = round(sl2_rx_gb + sl2_tx_gb, 2)
 
-                if st == "connected":
-                    total_q_rx += r_rate
-                    total_q_tx += t_rate
-                    active_lines_count += 1
-                    up = uptime_tokens[conn_idx] if conn_idx < len(uptime_tokens) else "--"
-                    ip = addr_tokens[conn_idx] if conn_idx < len(addr_tokens) else "--"
-                    conn_idx += 1
-                else:
-                    up = "--"
-                    ip = "--"
+            sl2_lines = [{
+                "id": 1,
+                "name": "Starlink 2 (ether8-Starlink2)",
+                "interface": "ether8-Starlink2",
+                "user": "حصة 5TB شهرياً",
+                "rx_mbps": round(sl2_rx, 2),
+                "tx_mbps": round(sl2_tx, 2),
+                "rx_total_gb": sl2_rx_gb,
+                "tx_total_gb": sl2_tx_gb,
+                "total_data_gb": sl2_tot_gb,
+                "raw_rx_bytes": sl2_info["rx_bytes"],
+                "raw_tx_bytes": sl2_info["tx_bytes"],
+                "pct": 100.0 if sl2_status == "connected" else 0.0,
+                "status": sl2_status,
+                "uptime": "متصل ونشط" if sl2_status == "connected" else "قيد التنصيب",
+                "local_ip": sl2_ip,
+                "expiry": "جاهز على ether8 (Failover مفعل)" if sl2_status != "connected" else "يعمل بكفاءة (5TB/شهر)"
+            }]
 
-                # Cumulative data transferred calculations
-                b_info = qn_bytes_map.get(line_name, {"rx_bytes": 0, "tx_bytes": 0})
-                rx_gb = round(b_info["rx_bytes"] / 1000000000.0, 2)
-                tx_gb = round(b_info["tx_bytes"] / 1000000000.0, 2)
-                tot_gb = round(rx_gb + tx_gb, 2)
+            telemetry_data["quicknet"]["total_rx_mbps"] = round(sl2_rx, 2)
+            telemetry_data["quicknet"]["total_tx_mbps"] = round(sl2_tx, 2)
+            telemetry_data["quicknet"]["total_traffic_all_lines_gb"] = sl2_tot_gb
+            telemetry_data["quicknet"]["total_rx_all_lines_gb"] = sl2_rx_gb
+            telemetry_data["quicknet"]["total_tx_all_lines_gb"] = sl2_tx_gb
+            telemetry_data["quicknet"]["active_lines_count"] = 1 if sl2_status == "connected" else 0
+            telemetry_data["quicknet"]["lines"] = sl2_lines
 
-                quicknet_lines.append({
-                    "id": idx + 1,
-                    "name": f"Line {idx+1} ({line_name})",
-                    "interface": line_name,
-                    "user": known_users[idx],
-                    "rx_mbps": round(r_rate, 2),
-                    "tx_mbps": round(t_rate, 2),
-                    "rx_total_gb": rx_gb,
-                    "tx_total_gb": tx_gb,
-                    "total_data_gb": tot_gb,
-                    "raw_rx_bytes": b_info["rx_bytes"],
-                    "raw_tx_bytes": b_info["tx_bytes"],
-                    "pct": 0.0,
-                    "status": st,
-                    "uptime": up,
-                    "local_ip": ip,
-                    "expiry": "تجديد شهري تلقائي" if st == "connected" else "بانتظار التفعيل"
-                })
-
-            # Calculate PCC share percentage among active lines
-            for ql in quicknet_lines:
-                if total_q_rx > 0 and ql["status"] == "connected":
-                    ql["pct"] = round((ql["rx_mbps"] / total_q_rx) * 100, 1)
-                elif ql["status"] == "connected" and active_lines_count > 0:
-                    ql["pct"] = round(100.0 / active_lines_count, 1)
-                else:
-                    ql["pct"] = 0.0
-
-            sum_qn_rx_gb = round(sum(l["rx_total_gb"] for l in quicknet_lines), 2)
-            sum_qn_tx_gb = round(sum(l["tx_total_gb"] for l in quicknet_lines), 2)
-            sum_qn_total_gb = round(sum_qn_rx_gb + sum_qn_tx_gb, 2)
-
-            telemetry_data["quicknet"]["total_rx_mbps"] = round(total_q_rx, 2)
-            telemetry_data["quicknet"]["total_tx_mbps"] = round(total_q_tx, 2)
-            telemetry_data["quicknet"]["total_traffic_all_lines_gb"] = sum_qn_total_gb
-            telemetry_data["quicknet"]["total_rx_all_lines_gb"] = sum_qn_rx_gb
-            telemetry_data["quicknet"]["total_tx_all_lines_gb"] = sum_qn_tx_gb
-            telemetry_data["quicknet"]["active_lines_count"] = active_lines_count
-            telemetry_data["quicknet"]["lines"] = quicknet_lines
-
-            # 3. Combined Network Traffic
-            combined_rx = round(star_rx + total_q_rx, 2)
-            combined_tx = round(star_tx + total_q_tx, 2)
+            # Combined Network Traffic (SL1 + SL2)
+            combined_rx = round(star_rx + sl2_rx, 2)
+            combined_tx = round(star_tx + sl2_tx, 2)
 
             # Append to rolling history
             time_label = time.strftime("%H:%M:%S")
@@ -829,13 +955,13 @@ class RouterMonitorWorker:
             history_buffer["combined_rx"].append(combined_rx)
             history_buffer["starlink_rx"].append(round(star_rx, 2))
             history_buffer["starlink_tx"].append(round(star_tx, 2))
-            history_buffer["quicknet_rx"].append(round(total_q_rx, 2))
-            history_buffer["quicknet_tx"].append(round(total_q_tx, 2))
-            history_buffer["line1_rx"].append(round(quicknet_lines[0]["rx_mbps"], 2))
-            history_buffer["line2_rx"].append(round(quicknet_lines[1]["rx_mbps"], 2))
-            history_buffer["line3_rx"].append(round(quicknet_lines[2]["rx_mbps"], 2))
-            history_buffer["line4_rx"].append(round(quicknet_lines[3]["rx_mbps"], 2))
-            history_buffer["line5_rx"].append(round(quicknet_lines[4]["rx_mbps"], 2))
+            history_buffer["quicknet_rx"].append(round(sl2_rx, 2))
+            history_buffer["quicknet_tx"].append(round(sl2_tx, 2))
+            history_buffer["line1_rx"].append(round(sl2_rx, 2))
+            history_buffer["line2_rx"].append(0.0)
+            history_buffer["line3_rx"].append(0.0)
+            history_buffer["line4_rx"].append(0.0)
+            history_buffer["line5_rx"].append(0.0)
 
             if len(history_buffer["timestamps"]) > 30:
                 for k in history_buffer:
@@ -949,7 +1075,7 @@ class RouterMonitorWorker:
                 cong_label = "سحب نشط وقوي (استهلاك مرتفع)"
                 cong_color = "amber"
                 cong_diag = "الشبكة تحت استهلاك نشط وواسع، السعة تستوعب الحركة بكفاءة."
-                cong_adv = "السحب مرتفع ضمن الحدود الآمنة، خطوط كويك نت وستارلنك تعمل بتوازن جيد."
+                cong_adv = "السحب مرتفع ضمن الحدود الآمنة، خطا ستارلنك 1 وستارلنك 2 يعملان بتوازن جيد."
             elif util_pct > 40.0:
                 cong_level = "OPTIMAL"
                 cong_label = "سحب طبيعي ومعتدل"
@@ -988,60 +1114,60 @@ class RouterMonitorWorker:
                 "history_windows": peak_tracker["history_10m_windows"][:12]
             }
 
-            # 6. Parse Starlink Daily Quota (Exact Standard Accounting)
-            m_midnight = re.search(r"MIDNIGHT_RX:\s*([0-9]+)", raw_out)
-            m_current = re.search(r"CURRENT_RX:\s*([0-9]+)", raw_out)
-            m_quota_exceeded = re.search(r"QUOTA_EXCEEDED:\s*([a-zA-Z]+)", raw_out)
+            # 6. Dual Starlink Daily & Monthly Quota Tracking (5TB/month = ~166.7GB/day guide each)
+            tz_offset = int(os.getenv("ROUTER_TZ_OFFSET", "3")) * 3600
+            router_local_ts = current_ts + tz_offset
+            now_t = time.gmtime(router_local_ts)
+            local_date_str = time.strftime("%Y-%m-%d", now_t)
+            month_key = time.strftime("%Y-%m", now_t)
+            secs_today = now_t.tm_hour * 3600 + now_t.tm_min * 60 + now_t.tm_sec
+            secs_to_midnight = max(0, 86400 - secs_today)
 
-            if m_current:
-                curr_rx = int(m_current.group(1))
-                if m_midnight and m_midnight.group(1).isdigit():
-                    base_rx = int(m_midnight.group(1))
-                elif self.cached_baseline_rx is not None:
-                    base_rx = self.cached_baseline_rx
-                else:
-                    self.cached_baseline_rx = curr_rx
-                    base_rx = curr_rx
+            if sl1_info["rx_bytes"] > 0 or sl1_info["tx_bytes"] > 0:
+                self._update_starlink_quota(
+                    "sl1", telemetry_data["starlink"],
+                    sl1_info["rx_bytes"], sl1_info["tx_bytes"],
+                    local_date_str, month_key, secs_to_midnight
+                )
+            if sl2_info["rx_bytes"] > 0 or sl2_info["tx_bytes"] > 0 or sl2_info["running"]:
+                self._update_starlink_quota(
+                    "sl2", telemetry_data["starlink2"],
+                    sl2_info["rx_bytes"], sl2_info["tx_bytes"],
+                    local_date_str, month_key, secs_to_midnight
+                )
 
-                diff_bytes = max(0, curr_rx - base_rx)
-                # Standard Decimal GB (1 GB = 1,000,000,000 Bytes as used by Starlink)
-                daily_used_gb = round(diff_bytes / 1000000000.0, 2)
-                daily_used_gib = round(diff_bytes / (1024.0 ** 3), 2)
-                rem_gb = max(0.0, round(150.0 - daily_used_gb, 2))
-                used_pct = min(100.0, round((daily_used_gb / 150.0) * 100.0, 1))
-
-                is_exceeded = False
-                if m_quota_exceeded and m_quota_exceeded.group(1).lower() == "true":
-                    is_exceeded = True
-
-                if is_exceeded or daily_used_gb >= 145.0:
-                    status = "CRITICAL"
-                elif daily_used_gb >= 100.0:
-                    status = "WARNING"
-                else:
-                    status = "NORMAL"
-
-                # Router local time (Asia/Baghdad = UTC+3)
-                tz_offset = int(os.getenv("ROUTER_TZ_OFFSET", "3")) * 3600
-                router_local_ts = current_ts + tz_offset
-                now_t = time.gmtime(router_local_ts)
-                secs_today = now_t.tm_hour * 3600 + now_t.tm_min * 60 + now_t.tm_sec
-                secs_to_midnight = max(0, 86400 - secs_today)
-
-                telemetry_data["starlink"]["daily_used_gb"] = daily_used_gb
-                telemetry_data["starlink"]["daily_used_gib"] = daily_used_gib
-                telemetry_data["starlink"]["daily_remaining_gb"] = rem_gb
-                telemetry_data["starlink"]["daily_usage_pct"] = used_pct
-                telemetry_data["starlink"]["raw_current_bytes"] = curr_rx
-                telemetry_data["starlink"]["raw_midnight_bytes"] = base_rx
-                telemetry_data["starlink"]["status"] = status
-                telemetry_data["starlink"]["quota_exceeded"] = is_exceeded
-                telemetry_data["starlink"]["seconds_to_midnight"] = secs_to_midnight
+            # 6b. Parse Simple Queues Live Stats (SL1 & SL2 PCQ health)
+            queues_parsed = []
+            if "===QUEUES===" in raw_out and "===ACTIVE_PPP===" in raw_out:
+                q_chunk = raw_out.split("===QUEUES===")[1].split("===ACTIVE_PPP===")[0]
+                for qb in re.split(r"\n\s*\d+\s+", "\n" + q_chunk):
+                    qn_m = re.search(r'name="([^"]+)"', qb)
+                    qt_m = re.search(r"target=([^\s]+)", qb)
+                    qr_m = re.search(r"rate=([^\s/]+)/([^\s]+)", qb)
+                    qb_m = re.search(r"bytes=([0-9]+)/([0-9]+)", qb)
+                    qd_m = re.search(r"dropped=([0-9]+)/([0-9]+)", qb)
+                    qp_m = re.search(r"pcq-queues=([0-9]+)/([0-9]+)", qb)
+                    if qn_m and qt_m:
+                        qname = qn_m.group(1).strip()
+                        ul_mbps = parse_bandwidth_bps(qr_m.group(1)) if qr_m else 0.0
+                        dl_mbps = parse_bandwidth_bps(qr_m.group(2)) if qr_m else 0.0
+                        dl_b = int(qb_m.group(2)) if qb_m else 0
+                        queues_parsed.append({
+                            "name": qname,
+                            "service": "Starlink2" if "SL2" in qname else "Starlink",
+                            "target": qt_m.group(1),
+                            "dl_mbps": round(dl_mbps, 2),
+                            "ul_mbps": round(ul_mbps, 2),
+                            "dl_gb": round(dl_b / 1000000000.0, 2),
+                            "pcq_active": int(qp_m.group(2)) if qp_m else 0,
+                            "dropped": int(qd_m.group(2)) if qd_m else 0
+                        })
+            telemetry_data["queues"] = queues_parsed
 
             # 7. Parse Per-Subscriber Instant Bandwidth
             user_bandwidth = {}
-            if "===SUB_TRAFFIC===" in raw_out and "===STARLINK_VARS===" in raw_out:
-                sub_mon_part = raw_out.split("===SUB_TRAFFIC===")[1].split("===STARLINK_VARS===")[0]
+            if "===SUB_TRAFFIC===" in raw_out and "===DHCP_MON===" in raw_out:
+                sub_mon_part = raw_out.split("===SUB_TRAFFIC===")[1].split("===DHCP_MON===")[0]
                 u_names_m = re.search(r"name:\s*([^\r\n]+)", sub_mon_part)
                 u_rx_m = re.search(r"rx-bits-per-second:\s*([^\r\n]+)", sub_mon_part)
                 u_tx_m = re.search(r"tx-bits-per-second:\s*([^\r\n]+)", sub_mon_part)
@@ -1060,9 +1186,7 @@ class RouterMonitorWorker:
                             "total_mbps": round(tx_val + rx_val, 2)
                         }
 
-            # 8. Parse Active PPP Subscribers
-            hyb_users_found = set(re.findall(r"HYB_USER:([^\r\n]+)", raw_out))
-
+            # 8. Parse Active PPP Subscribers (172.16.x = Starlink 1, 172.18.x = Starlink 2)
             subs_list = []
             star_count = 0
             qn_count = 0
@@ -1085,19 +1209,14 @@ class RouterMonitorWorker:
                     sub_mac = caller_m.group(1) if caller_m else "N/A"
                     sub_uptime = uptime_m.group(1) if uptime_m else "0s"
 
-                    if sub_name in hyb_users_found:
-                        mode_str = "Quicknet" if sub_ip.startswith("172.17.") else "Starlink"
-                        srv = f"Hybrid ({mode_str})"
-                        srv_badge = "hybrid"
-                        hyb_count += 1
-                    elif sub_ip.startswith("172.16."):
-                        srv = "Starlink"
-                        srv_badge = "starlink"
-                        star_count += 1
-                    elif sub_ip.startswith("172.17."):
-                        srv = "Quicknet"
+                    if sub_ip.startswith("172.18."):
+                        srv = "Starlink 2"
                         srv_badge = "quicknet"
                         qn_count += 1
+                    elif sub_ip.startswith("172.16."):
+                        srv = "Starlink 1"
+                        srv_badge = "starlink"
+                        star_count += 1
                     else:
                         srv = "Local"
                         srv_badge = "other"
@@ -1129,6 +1248,30 @@ class RouterMonitorWorker:
             telemetry_data["subscribers"]["hybrid_count"] = hyb_count
             telemetry_data["subscribers"]["other_count"] = oth_count
             telemetry_data["subscribers"]["list"] = subs_list
+
+            # Dual-Starlink Load Balance Metrics
+            tot_bw = star_rx + sl2_rx
+            sl1_pct_bw = round((star_rx / tot_bw) * 100.0, 1) if tot_bw > 0.1 else 50.0
+            sl2_pct_bw = round(100.0 - sl1_pct_bw, 1) if tot_bw > 0.1 else 50.0
+            if not sl2_info["running"]:
+                bal_label, bal_color = "ستارلنك 2 غير متصل", "amber"
+            elif abs(sl1_pct_bw - 50.0) <= 18.0:
+                bal_label, bal_color = "توازن ممتاز بين الصحنين", "emerald"
+            elif sl1_pct_bw > 68.0:
+                bal_label, bal_color = "ضغط أعلى على ستارلنك 1", "amber"
+            else:
+                bal_label, bal_color = "ضغط أعلى على ستارلنك 2", "amber"
+
+            telemetry_data["network_summary"]["dual_balance"] = {
+                "sl1_rx_mbps": round(star_rx, 2),
+                "sl2_rx_mbps": round(sl2_rx, 2),
+                "sl1_share_pct": sl1_pct_bw,
+                "sl2_share_pct": sl2_pct_bw,
+                "sl1_active_subs": star_count,
+                "sl2_active_subs": qn_count,
+                "balance_label": bal_label,
+                "balance_color": bal_color,
+            }
 
             # Detect Logins & Logouts for Instant Alerts
             if last_subscribers_set:
@@ -1477,9 +1620,9 @@ async def bulk_change_um_service(payload: Dict[str, Any]):
     skip_disabled = bool(payload.get("skip_disabled", False))
     kick = bool(payload.get("kick", True))
 
-    if target_service not in ("Starlink", "Quicknet", "Hybrid"):
-        return {"success": False, "message": "يجب اختيار الخدمة المستهدفة بشكل صحيح (Starlink / Quicknet / Hybrid)"}
-    if source_service not in ("all", "Starlink", "Quicknet", "Hybrid"):
+    if target_service not in ("Starlink", "Starlink2"):
+        return {"success": False, "message": "يجب اختيار الخدمة المستهدفة بشكل صحيح (Starlink 1 / Starlink 2)"}
+    if source_service not in ("all", "Starlink", "Starlink2"):
         return {"success": False, "message": "فلتر المصدر غير صالح"}
     if not worker.ssh:
         return {"success": False, "message": "الاتصال بالمايكروتك غير متاح حالياً"}
@@ -1540,7 +1683,7 @@ async def bulk_change_um_service(payload: Dict[str, Any]):
                 logger.error(f"Bulk service convert error: {combined_err}")
                 return {"success": False, "message": f"حدث خطأ أثناء التحويل الجماعي: {combined_err}"}
 
-        srv_labels = {"Starlink": "ستارلنك فقط", "Quicknet": "كويك نت فقط", "Hybrid": "الهايبرد التلقائي"}
+        srv_labels = {"Starlink": "ستارلنك 1 (SL1)", "Starlink2": "ستارلنك 2 (SL2)"}
         kick_note = " مع إعادة اتصال الجلسات النشطة" if kick else ""
         summary_msg = f"تم تحويل {len(converted_users)} مشترك إلى {srv_labels[target_service]} بنفس فئات سرعتهم{kick_note}"
         worker.add_event(f"🔄 {summary_msg}", "bulk_change_service")
@@ -1594,6 +1737,234 @@ async def toggle_scheduler_script(payload: Dict[str, Any]):
     except Exception as e:
         logger.error(f"Exception toggling scheduler {sched_name}: {e}")
         return {"success": False, "message": str(e)}
+
+
+def _sanitize_ros_text(val: str) -> str:
+    return re.sub(r'["\r\n;$\[\]]', '', (val or "").strip())
+
+
+@app.post("/api/usermanager/create")
+async def create_um_subscriber(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+
+    user = _sanitize_ros_text(payload.get("username", ""))
+    password = _sanitize_ros_text(payload.get("password", ""))
+    comment = _sanitize_ros_text(payload.get("comment", ""))
+    group = _sanitize_ros_text(payload.get("group", "Users-Profile-10M"))
+    profile = _sanitize_ros_text(payload.get("profile", "30 Day"))
+
+    if not user or not password:
+        return {"success": False, "message": "اسم المستخدم وكلمة المرور مطلوبان"}
+    if not worker.ssh:
+        return {"success": False, "message": "الاتصال بالمايكروتك غير متاح حالياً"}
+
+    try:
+        cmd = (
+            f'/user-manager/user/add name="{user}" password="{password}" group="{group}" shared-users=1 comment="{comment}"; '
+        )
+        if profile:
+            cmd += f'/user-manager/user-profile/add user="{user}" profile="{profile}";'
+        with worker.cmd_lock:
+            stdin, stdout, stderr = worker.ssh.exec_command(cmd, timeout=8)
+            out = stdout.read().decode("utf-8", errors="ignore").strip()
+            err = stderr.read().decode("utf-8", errors="ignore").strip()
+
+        combined_err = err or ("" if "failure:" not in out.lower() and "error" not in out.lower() else out)
+        if combined_err:
+            return {"success": False, "message": f"فشل إنشاء المشترك: {combined_err}"}
+
+        worker.add_event(f"➕ تم إنشاء مشترك جديد: {user} ({group})", "create_user")
+        worker.fetch_usermanager_subscribers()
+        return {"success": True, "message": f"تم إنشاء المشترك {user} وتفعيل باقة {group} بنجاح"}
+    except Exception as e:
+        return {"success": False, "message": str(e)}
+
+
+@app.post("/api/usermanager/edit-comment")
+async def edit_um_comment(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+
+    user = _sanitize_ros_text(payload.get("username", ""))
+    comment = _sanitize_ros_text(payload.get("comment", ""))
+    if not user:
+        return {"success": False, "message": "اسم المشترك مطلوب"}
+    if not worker.ssh:
+        return {"success": False, "message": "الاتصال بالمايكروتك غير متاح حالياً"}
+
+    try:
+        cmd = f'/user-manager/user/set [find name="{user}"] comment="{comment}";'
+        with worker.cmd_lock:
+            stdin, stdout, stderr = worker.ssh.exec_command(cmd, timeout=8)
+            out = stdout.read().decode("utf-8", errors="ignore").strip()
+            err = stderr.read().decode("utf-8", errors="ignore").strip()
+        combined_err = err or ("" if "failure:" not in out.lower() and "error" not in out.lower() else out)
+        if combined_err:
+            return {"success": False, "message": f"فشل حفظ الملاحظة: {combined_err}"}
+        worker.fetch_usermanager_subscribers()
+        return {"success": True, "message": f"تم تحديث ملاحظة {user} بنجاح"}
+    except Exception as e:
+        return {"success": False, "message": str(e)}
+
+
+@app.post("/api/usermanager/quick-switch")
+async def quick_switch_starlink(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+
+    user = _sanitize_ros_text(payload.get("username", ""))
+    target_service = payload.get("target_service", "").strip()
+    kick = bool(payload.get("kick", True))
+    if not user or target_service not in ("Starlink", "Starlink2"):
+        return {"success": False, "message": "بيانات التحويل غير صالحة"}
+    if not worker.ssh:
+        return {"success": False, "message": "الاتصال بالمايكروتك غير متاح حالياً"}
+
+    try:
+        u_obj = next((u for u in worker.cached_um_subscribers if u.get("username") == user), None)
+        if not u_obj:
+            worker.fetch_usermanager_subscribers()
+            u_obj = next((u for u in worker.cached_um_subscribers if u.get("username") == user), None)
+        if not u_obj:
+            return {"success": False, "message": "المشترك غير موجود"}
+
+        curr_srv, tier = extract_um_service_tier(u_obj.get("group", ""))
+        if not tier:
+            return {"success": False, "message": f"تعذر تحديد فئة السرعة للمجموعة الحالية ({u_obj.get('group')})"}
+        new_group = resolve_um_group(tier, target_service)
+        cmd = f'/user-manager/user/set [find name="{user}"] group="{new_group}";'
+        if kick:
+            cmd += f' /ppp/active/remove [find name="{user}"];'
+
+        with worker.cmd_lock:
+            stdin, stdout, stderr = worker.ssh.exec_command(cmd, timeout=8)
+            out = stdout.read().decode("utf-8", errors="ignore").strip()
+            err = stderr.read().decode("utf-8", errors="ignore").strip()
+        combined_err = err or ("" if "failure:" not in out.lower() and "error" not in out.lower() else out)
+        if combined_err:
+            return {"success": False, "message": f"فشل التحويل: {combined_err}"}
+
+        srv_ar = "ستارلنك 1 (SL1)" if target_service == "Starlink" else "ستارلنك 2 (SL2)"
+        worker.add_event(f"🔀 تحويل سريع للمشترك {user} ➔ {srv_ar} ({tier})", "quick_switch")
+        worker.fetch_usermanager_subscribers()
+        return {"success": True, "message": f"تم نقل {user} إلى {srv_ar} بنفس فئة {tier}", "new_group": new_group}
+    except Exception as e:
+        return {"success": False, "message": str(e)}
+
+
+@app.post("/api/usermanager/delete")
+async def delete_um_subscriber(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+    user = _sanitize_ros_text(payload.get("username", ""))
+    if not user:
+        return {"success": False, "message": "اسم المشترك مطلوب"}
+    if not worker.ssh:
+        return {"success": False, "message": "الاتصال بالمايكروتك غير متاح حالياً"}
+
+    try:
+        cmd = (
+            f'/ppp/active/remove [find name="{user}"]; '
+            f':local p [/user-manager/user-profile/find where user="{user}"]; '
+            ':if ([:len $p] > 0) do={ /user-manager/user-profile/remove $p }; '
+            f'/user-manager/user/remove [find name="{user}"];'
+        )
+        with worker.cmd_lock:
+            stdin, stdout, stderr = worker.ssh.exec_command(cmd, timeout=8)
+            out = stdout.read().decode("utf-8", errors="ignore").strip()
+            err = stderr.read().decode("utf-8", errors="ignore").strip()
+        combined_err = err or ("" if "failure:" not in out.lower() and "error" not in out.lower() else out)
+        if combined_err:
+            return {"success": False, "message": f"فشل حذف المشترك: {combined_err}"}
+        worker.add_event(f"🗑️ تم حذف حساب المشترك: {user}", "delete_user")
+        worker.fetch_usermanager_subscribers()
+        return {"success": True, "message": f"تم حذف المشترك {user} نهائياً"}
+    except Exception as e:
+        return {"success": False, "message": str(e)}
+
+
+@app.post("/api/wan/ping-test")
+async def wan_ping_test(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+    if not worker.ssh:
+        return {"success": False, "message": "الاتصال بالمايكروتك غير متاح حالياً"}
+
+    target_host = _sanitize_ros_text(payload.get("host", "8.8.8.8")) or "8.8.8.8"
+    if not re.match(r"^[0-9.]+$", target_host):
+        target_host = "8.8.8.8"
+
+    sl1_src = (telemetry_data["starlink"].get("ip_address") or "").split("/")[0]
+    sl2_src = (telemetry_data["starlink2"].get("ip_address") or "").split("/")[0]
+
+    def _parse_ping(block: str):
+        loss_m = re.search(r"packet-loss=(\d+)%", block)
+        avg_m = re.search(r"avg-rtt=([0-9a-zA-Z.]+)", block)
+        sent_m = re.search(r"sent=(\d+)\s+received=(\d+)", block)
+        return {
+            "loss_pct": int(loss_m.group(1)) if loss_m else 100,
+            "avg_rtt": avg_m.group(1) if avg_m else "--",
+            "sent": int(sent_m.group(1)) if sent_m else 4,
+            "received": int(sent_m.group(2)) if sent_m else 0,
+        }
+
+    try:
+        cmd_parts = []
+        if sl1_src and sl1_src != "--":
+            cmd_parts.append(f':put "===SL1_PING==="; /ping {target_host} src-address={sl1_src} count=4')
+        else:
+            cmd_parts.append(':put "===SL1_PING==="; :put "NO_IP"')
+        if sl2_src and sl2_src != "--":
+            cmd_parts.append(f':put "===SL2_PING==="; /ping {target_host} src-address={sl2_src} count=4')
+        else:
+            cmd_parts.append(':put "===SL2_PING==="; :put "NO_IP"')
+
+        with worker.cmd_lock:
+            stdin, stdout, stderr = worker.ssh.exec_command("; ".join(cmd_parts), timeout=12)
+            out = stdout.read().decode("utf-8", errors="ignore")
+
+        sl1_blk = out.split("===SL1_PING===")[1].split("===SL2_PING===")[0] if "===SL1_PING===" in out and "===SL2_PING===" in out else ""
+        sl2_blk = out.split("===SL2_PING===")[1] if "===SL2_PING===" in out else ""
+        return {
+            "success": True,
+            "host": target_host,
+            "sl1": _parse_ping(sl1_blk) if "NO_IP" not in sl1_blk else {"loss_pct": 100, "avg_rtt": "غير متصل", "sent": 0, "received": 0},
+            "sl2": _parse_ping(sl2_blk) if "NO_IP" not in sl2_blk else {"loss_pct": 100, "avg_rtt": "غير متصل", "sent": 0, "received": 0},
+        }
+    except Exception as e:
+        return {"success": False, "message": str(e)}
+
+
+@app.post("/api/quota/calibrate")
+async def calibrate_monthly_quota(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+
+    dish = payload.get("dish", "").strip()
+    try:
+        gb_val = float(payload.get("monthly_used_gb", 0))
+    except (TypeError, ValueError):
+        return {"success": False, "message": "قيمة الجيجابايت غير صالحة"}
+
+    if dish not in ("sl1", "sl2") or gb_val < 0 or gb_val > 50000:
+        return {"success": False, "message": "بيانات المعايرة غير صالحة"}
+
+    st = worker.quota_state.setdefault(dish, {})
+    st["month_offset_gb"] = round(gb_val, 2)
+    target_t = telemetry_data["starlink"] if dish == "sl1" else telemetry_data["starlink2"]
+    st["month_ref_bytes"] = int(target_t.get("raw_current_bytes", 0))
+    worker._save_quota_state()
+
+    label = "ستارلنك 1" if dish == "sl1" else "ستارلنك 2"
+    worker.add_event(f"🎚️ تمت معايرة الكوتا الشهرية لـ {label} إلى {gb_val:.1f} GB", "calibrate")
+    return {"success": True, "message": f"تم ضبط الاستهلاك الشهري لـ {label} على {gb_val:.1f} GB (من 5,000 GB)"}
 
 
 # Static Files Delivery
