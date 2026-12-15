@@ -389,8 +389,8 @@ class RouterMonitorWorker:
         default_state = {
             "day_date": "",
             "month_key": "",
-            "sl1": {"day_rx_base": None, "day_tx_base": None, "month_offset_gb": 0.0, "month_ref_bytes": None},
-            "sl2": {"day_rx_base": None, "day_tx_base": None, "month_offset_gb": 0.0, "month_ref_bytes": None},
+            "sl1": {"day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None, "month_offset_gb": 0.0, "month_ref_bytes": None},
+            "sl2": {"day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None, "month_offset_gb": 0.0, "month_ref_bytes": None},
         }
         try:
             if os.path.exists(QUOTA_STATE_FILE):
@@ -410,7 +410,7 @@ class RouterMonitorWorker:
             logger.warning(f"Failed to save quota state: {e}")
 
     def _update_starlink_quota(self, key: str, target_dict: dict, rx_bytes: int, tx_bytes: int, local_date_str: str, month_key: str, secs_to_midnight: int):
-        st = self.quota_state.setdefault(key, {"day_rx_base": None, "day_tx_base": None, "month_offset_gb": 0.0, "month_ref_bytes": None})
+        st = self.quota_state.setdefault(key, {"day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None, "month_offset_gb": 0.0, "month_ref_bytes": None})
         tot_bytes = rx_bytes + tx_bytes
         changed = False
 
@@ -419,6 +419,8 @@ class RouterMonitorWorker:
             for k_reset in ("sl1", "sl2"):
                 self.quota_state.setdefault(k_reset, {})["day_rx_base"] = None
                 self.quota_state[k_reset]["day_tx_base"] = None
+                self.quota_state[k_reset]["day_offset_gb"] = 0.0
+                self.quota_state[k_reset]["day_ref_bytes"] = None
             changed = True
 
         if st.get("day_rx_base") is None or rx_bytes < st["day_rx_base"]:
@@ -426,6 +428,13 @@ class RouterMonitorWorker:
             changed = True
         if st.get("day_tx_base") is None or tx_bytes < st["day_tx_base"]:
             st["day_tx_base"] = tx_bytes
+            changed = True
+
+        if st.get("day_ref_bytes") is None:
+            st["day_ref_bytes"] = tot_bytes
+            changed = True
+        elif tot_bytes < st["day_ref_bytes"]:
+            st["day_ref_bytes"] = tot_bytes
             changed = True
 
         # Monthly tracker (preserves delta across router reboots via accumulated offset)
@@ -455,12 +464,13 @@ class RouterMonitorWorker:
 
         d_rx_bytes = max(0, rx_bytes - int(st["day_rx_base"]))
         d_tx_bytes = max(0, tx_bytes - int(st["day_tx_base"]))
-        d_tot_bytes = d_rx_bytes + d_tx_bytes
+        day_offset_gb = float(st.get("day_offset_gb", 0.0))
+        pending_day_delta = max(0, tot_bytes - int(st.get("day_ref_bytes", tot_bytes))) / 1000000000.0
 
         daily_rx_gb = round(d_rx_bytes / 1000000000.0, 2)
         daily_tx_gb = round(d_tx_bytes / 1000000000.0, 2)
-        daily_used_gb = round(d_tot_bytes / 1000000000.0, 2)
-        daily_used_gib = round(d_tot_bytes / (1024.0 ** 3), 2)
+        daily_used_gb = round(day_offset_gb + pending_day_delta, 2)
+        daily_used_gib = round((daily_used_gb * 1000000000.0) / (1024.0 ** 3), 2)
         daily_limit = 166.7
         rem_gb = max(0.0, round(daily_limit - daily_used_gb, 2))
         used_pct = min(100.0, round((daily_used_gb / daily_limit) * 100.0, 1))
@@ -1948,23 +1958,55 @@ async def calibrate_monthly_quota(payload: Dict[str, Any]):
         return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
 
     dish = payload.get("dish", "").strip()
-    try:
-        gb_val = float(payload.get("monthly_used_gb", 0))
-    except (TypeError, ValueError):
-        return {"success": False, "message": "قيمة الجيجابايت غير صالحة"}
+    if dish not in ("sl1", "sl2"):
+        return {"success": False, "message": "يجب تحديد جهاز ستارلنك (SL1 أو SL2)"}
 
-    if dish not in ("sl1", "sl2") or gb_val < 0 or gb_val > 50000:
-        return {"success": False, "message": "بيانات المعايرة غير صالحة"}
+    has_monthly = payload.get("monthly_used_gb") is not None and str(payload.get("monthly_used_gb")).strip() != ""
+    has_daily = payload.get("daily_used_gb") is not None and str(payload.get("daily_used_gb")).strip() != ""
+    if not has_monthly and not has_daily:
+        return {"success": False, "message": "يرجى إدخال قيمة الكوتا الشهرية أو اليومية"}
 
     st = worker.quota_state.setdefault(dish, {})
-    st["month_offset_gb"] = round(gb_val, 2)
     target_t = telemetry_data["starlink"] if dish == "sl1" else telemetry_data["starlink2"]
-    st["month_ref_bytes"] = int(target_t.get("raw_current_bytes", 0))
+    curr_bytes = int(target_t.get("raw_current_bytes", 0))
+    msgs = []
+
+    if has_monthly:
+        try:
+            m_val = float(payload.get("monthly_used_gb"))
+        except (TypeError, ValueError):
+            return {"success": False, "message": "قيمة الكوتا الشهرية غير صالحة"}
+        if m_val < 0 or m_val > 50000:
+            return {"success": False, "message": "قيمة الكوتا الشهرية يجب أن تكون بين 0 و 50000 GB"}
+        st["month_offset_gb"] = round(m_val, 2)
+        st["month_ref_bytes"] = curr_bytes
+        m_limit = float(target_t.get("monthly_limit_gb", 5000.0))
+        target_t["monthly_used_gb"] = round(m_val, 2)
+        target_t["monthly_remaining_gb"] = max(0.0, round(m_limit - m_val, 2))
+        target_t["monthly_usage_pct"] = min(100.0, round((m_val / m_limit) * 100.0, 1))
+        msgs.append(f"الشهرية: {m_val:.1f} GB")
+
+    if has_daily:
+        try:
+            d_val = float(payload.get("daily_used_gb"))
+        except (TypeError, ValueError):
+            return {"success": False, "message": "قيمة الكوتا اليومية غير صالحة"}
+        if d_val < 0 or d_val > 5000:
+            return {"success": False, "message": "قيمة الكوتا اليومية يجب أن تكون بين 0 و 5000 GB"}
+        st["day_offset_gb"] = round(d_val, 2)
+        st["day_ref_bytes"] = curr_bytes
+        d_limit = float(target_t.get("daily_limit_gb", 166.7))
+        target_t["daily_used_gb"] = round(d_val, 2)
+        target_t["daily_remaining_gb"] = max(0.0, round(d_limit - d_val, 2))
+        target_t["daily_usage_pct"] = min(100.0, round((d_val / d_limit) * 100.0, 1))
+        msgs.append(f"اليومية: {d_val:.1f} GB")
+
     worker._save_quota_state()
 
     label = "ستارلنك 1" if dish == "sl1" else "ستارلنك 2"
-    worker.add_event(f"🎚️ تمت معايرة الكوتا الشهرية لـ {label} إلى {gb_val:.1f} GB", "calibrate")
-    return {"success": True, "message": f"تم ضبط الاستهلاك الشهري لـ {label} على {gb_val:.1f} GB (من 5,000 GB)"}
+    detail_str = " | ".join(msgs)
+    worker.add_event(f"🎚️ تعديل يدوي لكوتا {label} ({detail_str})", "calibrate")
+    return {"success": True, "message": f"تم تحديث كوتا {label} يدوياً ({detail_str})"}
 
 
 # Static Files Delivery
