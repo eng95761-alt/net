@@ -12,7 +12,7 @@ import re
 import socket
 import struct
 import time
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 import paramiko
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Response
 from fastapi.responses import HTMLResponse, FileResponse
@@ -150,6 +150,24 @@ def translate_log_message(topic: str, msg: str) -> dict:
     elif "CRITICAL-QUOTA" in m:
         ar = "🚨 تحذير كوتة: ستارلنك بلغت 145GB وتم تحويل المشتركين لكويك نت!"
         sev = "error"
+    elif "ECO-MODE-ACTIVATED" in m:
+        d_m = re.search(r"dish=([^\s]+)", m)
+        g_m = re.search(r"used_gb=([^\s]+)", m)
+        dt_m = re.search(r"date=([^\s]+)\s+time=([^\s]+)", m)
+        d_lbl = "ستارلنك 1 (SL1)" if (d_m and d_m.group(1) == "SL1") else "ستارلنك 2 (SL2)"
+        gb_s = g_m.group(1) if g_m else "130+"
+        ts_s = f"{dt_m.group(1)} {dt_m.group(2)}" if dt_m else ""
+        ar = f"🛡️ تفعيل وضع التوفير (130GB) على {d_lbl}: بلغ السحب {gb_s} GB ({ts_s}) — تم خفض السرعات ودقة الفيديو وسقف التحميل الثقيل!"
+        sev = "error"
+    elif "ECO-DAILY-RESET" in m:
+        ar = "🔄 منتصف الليل (00:00): تصفير العدادات اليومية وإعادة SL1 و SL2 لكامل السرعات (مع تفعيل حارس الليل 4M)"
+        sev = "success"
+    elif "NIGHT-GUARD-START" in m:
+        ar = "🌙 تفعيل حارس فترة الليل والصباح (12:00 ليلاً – 12:00 ظهراً): سقف التحميل >100MB عند 4 Mbps"
+        sev = "info"
+    elif "NIGHT-GUARD-END" in m:
+        ar = "☀️ انتهاء فترة الليل (12:00 ظهراً): إيقاف تقييد الـ 100MB لفتح كامل السرعة بفترة الذروة (إلا عند تجاوز 130GB)"
+        sev = "info"
     elif "assigned" in m and "DHCP" in m:
         ar = f"توزيع عنوان IP جديد من خادم DHCP: {m}"
     elif "deassigned" in m and "DHCP" in m:
@@ -270,12 +288,12 @@ telemetry_data: Dict[str, Any] = {
         "running": False,
         "current_rx_mbps": 0.0,
         "current_tx_mbps": 0.0,
-        "daily_limit_gb": 166.7,
+        "daily_limit_gb": 130.0,
         "daily_used_gb": 0.0,
         "daily_rx_gb": 0.0,
         "daily_tx_gb": 0.0,
         "daily_used_gib": 0.0,
-        "daily_remaining_gb": 166.7,
+        "daily_remaining_gb": 130.0,
         "daily_usage_pct": 0.0,
         "monthly_limit_gb": 5000.0,
         "monthly_used_gb": 0.0,
@@ -293,7 +311,7 @@ telemetry_data: Dict[str, Any] = {
         "status": "NORMAL",
         "quota_exceeded": False,
         "seconds_to_midnight": 0,
-        "accounting_note": "حصة 5TB شهرياً (~166.7GB يومياً) لستارلنك 1"
+        "accounting_note": "حد الحماية اليومي 130GB (حصة 5TB شهرياً) لستارلنك 1"
     },
     "starlink2": {
         "interface": "ether8-Starlink2",
@@ -302,12 +320,12 @@ telemetry_data: Dict[str, Any] = {
         "running": False,
         "current_rx_mbps": 0.0,
         "current_tx_mbps": 0.0,
-        "daily_limit_gb": 166.7,
+        "daily_limit_gb": 130.0,
         "daily_used_gb": 0.0,
         "daily_rx_gb": 0.0,
         "daily_tx_gb": 0.0,
         "daily_used_gib": 0.0,
-        "daily_remaining_gb": 166.7,
+        "daily_remaining_gb": 130.0,
         "daily_usage_pct": 0.0,
         "monthly_limit_gb": 5000.0,
         "monthly_used_gb": 0.0,
@@ -325,7 +343,7 @@ telemetry_data: Dict[str, Any] = {
         "status": "NORMAL",
         "quota_exceeded": False,
         "seconds_to_midnight": 0,
-        "accounting_note": "حصة 5TB شهرياً (~166.7GB يومياً) لستارلنك 2"
+        "accounting_note": "حد الحماية اليومي 130GB (حصة 5TB شهرياً) لستارلنك 2"
     },
     "quicknet": {
         "total_rx_mbps": 0.0,
@@ -353,7 +371,59 @@ telemetry_data: Dict[str, Any] = {
     "available_profiles": AVAILABLE_UM_PROFILES,
     "system_logs": [],
     "history": history_buffer,
-    "events": []
+    "events": [],
+    "heavy_dl_queues": [],
+    "night_guard": {
+        "window_active": False,
+        "status_label": "فترة الذروة (12:00 ظهراً – 12:00 ليلاً • بدون أي تقييد تحت 130GB)",
+        "heavy_cap_mbps": 0,
+        "threshold_mb": 100,
+        "date": "--",
+        "sl1_heavy_gb": 0.0,
+        "sl1_dropped": 0,
+        "sl1_saved_gb": 0.0,
+        "sl2_heavy_gb": 0.0,
+        "sl2_dropped": 0,
+        "sl2_saved_gb": 0.0,
+        "total_saved_gb": 0.0,
+        "calc_note": "يُحسب التوفير التقديري من حجم التحميلات >100MB التي تم كبحها عند 4M خلال فترة 00:00–12:00 ومن الحزم المقيّدة (Dropped)، ويبقى آخر تقرير فترة محفوظاً للعرض طوال اليوم."
+    },
+    "eco_status": {
+        "limit_gb": 130,
+        "sl1": {"active": False, "trigger_time": "", "trigger_gb": "", "mode_label": "طبيعي (كامل السرعة بلا أي تقييد نهاراً • رصد >100MB ليلاً فقط أو عند 130GB)"},
+        "sl2": {"active": False, "trigger_time": "", "trigger_gb": "", "mode_label": "طبيعي (كامل السرعة بلا أي تقييد نهاراً • رصد >100MB ليلاً فقط أو عند 130GB)"}
+    },
+    "eco_alerts": [],
+    "network_notes": [
+        {
+            "id": "full-speed-100mb-qos",
+            "title": "فترة الذروة (12 ظهراً – 12 ليلاً): مفتوحة بالكامل بلا أي تقييد",
+            "badge": "سرعة كاملة 100%",
+            "color": "cyan",
+            "body": "تم إلغاء الـ Burst والسقف الكلي، وإلغاء حتى رصد الـ 100 MB في فترة الذروة (12 ظهراً – 12 ليلاً) طالما الاستهلاك تحت 130 GB، لتعمل راوترات الهوتسبوت (master و a و aa و aaa) وكل المشتركين بأعلى جودة."
+        },
+        {
+            "id": "night-heavy-guard",
+            "title": "حارس فترة الليل والصباح (12:00 ليلاً – 12:00 ظهراً)",
+            "badge": "توفير 00–12",
+            "color": "blue",
+            "body": "من الساعة 12 ليلاً حتى 12 ظهراً فقط (فترة التحديثات والتحميلات الثقيلة الصامتة) ينخفض سقف التحميلات >100 MB تلقائياً إلى 4 Mbps مع بقاء التصفح والمشاهدة العادية بكامل السرعة، ويتم حساب ما وفّره الحارس لكل جهاز."
+        },
+        {
+            "id": "eco-130gb-guard",
+            "title": "حارس الـ 130 GB (المرونة 20–30 GB المتبقية)",
+            "badge": "حماية 130GB",
+            "color": "amber",
+            "body": "عند تجاوز أي صحن (SL1 أو SL2) حاجز 130 GB يومياً، يتم تفعيل رصد >100 MB بسقف 2.5M وخفض سرعات الباقات تدريجياً وسقف الصحن إلى 35M للسيطرة على آخر 20–30 GB دون انقطاع الخدمة حتى 00:00."
+        },
+        {
+            "id": "sl-balancing-and-nael",
+            "title": "توازن SL1/SL2 وملاحظة حساب (nael) للفحص",
+            "badge": "توازن + فحص",
+            "color": "purple",
+            "body": "تم نقل admin@dpower151 (20M) و hos@dpower151 (10M) إلى SL1 لموازنة الحمل. وحساب nael (unlimeted SL2) مخصص للفحص فقط ولا يدخل ضمن استهلاك المشتركين."
+        }
+    ]
 }
 
 active_websockets: List[WebSocket] = []
@@ -446,6 +516,8 @@ class RouterMonitorWorker:
             "month_key": "",
             "sl1": {"day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None, "month_offset_gb": 0.0, "month_ref_bytes": None, "billing_day": 15, "billing_hour": 3, "cycle_id": ""},
             "sl2": {"day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None, "month_offset_gb": 0.0, "month_ref_bytes": None, "billing_day": 15, "billing_hour": 20, "cycle_id": ""},
+            "pinned_eco_alerts": [],
+            "dismissed_eco_ids": [],
         }
         try:
             if os.path.exists(QUOTA_STATE_FILE):
@@ -458,9 +530,55 @@ class RouterMonitorWorker:
                     for dk in ("sl1", "sl2"):
                         if isinstance(loaded.get(dk), dict):
                             default_state[dk].update(loaded[dk])
+                    if isinstance(loaded.get("pinned_eco_alerts"), list):
+                        default_state["pinned_eco_alerts"] = loaded["pinned_eco_alerts"][:20]
+                    if isinstance(loaded.get("dismissed_eco_ids"), list):
+                        default_state["dismissed_eco_ids"] = loaded["dismissed_eco_ids"][:50]
         except Exception as e:
             logger.warning(f"Failed to load quota state: {e}")
+        telemetry_data["eco_alerts"] = [a for a in default_state["pinned_eco_alerts"] if a.get("id") not in default_state["dismissed_eco_ids"]]
         return default_state
+
+    def _sync_eco_alert(self, dish: str, trigger_time: str, trigger_gb: str, status: str = "ACTIVE", reset_at: str = ""):
+        if not trigger_time:
+            return
+        dish_code = "SL1" if dish.upper() == "SL1" else "SL2"
+        alert_id = f"{dish_code}@{trigger_time}"
+        dismissed = self.quota_state.setdefault("dismissed_eco_ids", [])
+        alerts = self.quota_state.setdefault("pinned_eco_alerts", [])
+
+        dish_label = "ستارلنك 1 (ether1-ISP)" if dish_code == "SL1" else "ستارلنك 2 (ether8-Starlink2)"
+        gb_clean = str(trigger_gb).replace("GB", "").strip()
+        existing = next((a for a in alerts if a.get("id") == alert_id), None)
+        if existing:
+            changed = False
+            if existing.get("status") != status:
+                existing["status"] = status
+                changed = True
+            if reset_at and existing.get("reset_at") != reset_at:
+                existing["reset_at"] = reset_at
+                changed = True
+            if changed:
+                self._save_quota_state()
+        else:
+            alerts.insert(0, {
+                "id": alert_id,
+                "dish": dish_code,
+                "dish_label": dish_label,
+                "trigger_time": trigger_time,
+                "trigger_gb": f"{gb_clean} GB",
+                "limit_gb": 130,
+                "status": status,
+                "reset_at": reset_at or None,
+                "details_ar": (
+                    f"تجاوز {dish_label} سقف الـ 130 GB يومياً (وصل إلى {gb_clean} GB). "
+                    "تم تفعيل وضع التوفير تلقائياً: خفض سرعات الباقات للنصف، تقليل دقة الفيديو إلى 480p–720p، "
+                    "وخفض سقف التحميل الثقيل (>15MB) إلى 2M مع بقاء كافة الخدمات شغالة."
+                )
+            })
+            self.quota_state["pinned_eco_alerts"] = alerts[:20]
+            self._save_quota_state()
+        telemetry_data["eco_alerts"] = [a for a in alerts if a.get("id") not in dismissed]
 
     def _save_quota_state(self):
         try:
@@ -469,7 +587,7 @@ class RouterMonitorWorker:
         except Exception as e:
             logger.warning(f"Failed to save quota state: {e}")
 
-    def _update_starlink_quota(self, key: str, target_dict: dict, rx_bytes: int, tx_bytes: int, local_date_str: str, month_key: str, secs_to_midnight: int):
+    def _update_starlink_quota(self, key: str, target_dict: dict, rx_bytes: int, tx_bytes: int, local_date_str: str, month_key: str, secs_to_midnight: int, router_env: Optional[Dict[str, Any]] = None):
         sched_def = DEFAULT_BILLING_SCHEDULE.get(key, {"billing_day": 15, "billing_hour": 3})
         st = self.quota_state.setdefault(key, {
             "day_rx_base": None, "day_tx_base": None, "day_offset_gb": 0.0, "day_ref_bytes": None,
@@ -482,6 +600,8 @@ class RouterMonitorWorker:
         cyc = compute_billing_cycle(time.time(), tz_offset, b_day, b_hour)
         tot_bytes = rx_bytes + tx_bytes
         changed = False
+        prefix = "SL1" if key == "sl1" else "SL2"
+        renv = router_env or {}
 
         if self.quota_state.get("day_date") != local_date_str:
             self.quota_state["day_date"] = local_date_str
@@ -490,6 +610,17 @@ class RouterMonitorWorker:
                 self.quota_state[k_reset]["day_tx_base"] = None
                 self.quota_state[k_reset]["day_offset_gb"] = 0.0
                 self.quota_state[k_reset]["day_ref_bytes"] = None
+            changed = True
+
+        # Sync daily baseline directly from RouterOS script environment if available
+        r_mid = renv.get(f"{prefix}MidnightBytes")
+        r_off = renv.get(f"{prefix}OffsetBytes")
+        r_eco = bool(renv.get(f"{prefix}EcoActive", False))
+        if isinstance(r_mid, int) and isinstance(r_off, int):
+            r_delta = (tot_bytes - r_mid) if tot_bytes >= r_mid else tot_bytes
+            router_daily_gb = round((r_off + max(0, r_delta)) / 1000000000.0, 2)
+            st["day_offset_gb"] = router_daily_gb
+            st["day_ref_bytes"] = tot_bytes
             changed = True
 
         if st.get("day_rx_base") is None or rx_bytes < st["day_rx_base"]:
@@ -507,9 +638,11 @@ class RouterMonitorWorker:
             changed = True
 
         # Per-Dish Billing Cycle Auto-Reset (resets monthly 5TB counter to 0 on renewal day & hour)
+        is_fresh_cycle = False
         if not st.get("cycle_id"):
             st["cycle_id"] = cyc["cycle_id"]
             st["month_ref_bytes"] = tot_bytes
+            is_fresh_cycle = True
             changed = True
         elif st.get("cycle_id") != cyc["cycle_id"]:
             st["cycle_id"] = cyc["cycle_id"]
@@ -518,6 +651,23 @@ class RouterMonitorWorker:
             changed = True
             dish_lbl = "ستارلنك 1" if key == "sl1" else "ستارلنك 2"
             self.add_event(f"🔄 بداية شهر جديد (5TB) لـ {dish_lbl} — تم تصفير الكوتا الشهرية تلقائياً ({cyc['cycle_start_str']})", "cycle_reset")
+
+        # Sync monthly anchor from RouterOS environment if calibrated & persisted there
+        r_m_gb = renv.get(f"{prefix}MonthBaseGB")
+        r_m_ref = renv.get(f"{prefix}MonthRefBytes")
+        if r_m_gb is not None and isinstance(r_m_ref, int) and st.get("month_offset_gb", 0.0) == 0.0:
+            try:
+                m_delta = max(0, tot_bytes - r_m_ref) / 1000000000.0 if tot_bytes >= r_m_ref else tot_bytes / 1000000000.0
+                st["month_offset_gb"] = round(float(r_m_gb) + m_delta, 3)
+                st["month_ref_bytes"] = tot_bytes
+                changed = True
+            except Exception:
+                pass
+        elif is_fresh_cycle and key == "sl2" and float(st.get("month_offset_gb", 0.0)) == 0.0 and tot_bytes > 0:
+            # SL2 interface (ether8-Starlink2) started after Dec 15 20:00 cycle start, so lifetime bytes = cycle usage
+            st["month_offset_gb"] = round(tot_bytes / 1000000000.0, 3)
+            st["month_ref_bytes"] = tot_bytes
+            changed = True
 
         if st.get("month_ref_bytes") is None:
             st["month_ref_bytes"] = tot_bytes
@@ -533,37 +683,48 @@ class RouterMonitorWorker:
                 st["month_ref_bytes"] = tot_bytes
                 changed = True
 
-        if changed:
-            self._save_quota_state()
-
         d_rx_bytes = max(0, rx_bytes - int(st["day_rx_base"]))
         d_tx_bytes = max(0, tx_bytes - int(st["day_tx_base"]))
         day_offset_gb = float(st.get("day_offset_gb", 0.0))
         pending_day_delta = max(0, tot_bytes - int(st.get("day_ref_bytes", tot_bytes))) / 1000000000.0
 
-        daily_rx_gb = round(d_rx_bytes / 1000000000.0, 2)
-        daily_tx_gb = round(d_tx_bytes / 1000000000.0, 2)
         daily_used_gb = round(day_offset_gb + pending_day_delta, 2)
+        if tot_bytes > 0 and (d_rx_bytes + d_tx_bytes) < int(daily_used_gb * 900000000):
+            rx_ratio = rx_bytes / float(tot_bytes)
+            daily_rx_gb = round(daily_used_gb * rx_ratio, 2)
+            daily_tx_gb = round(daily_used_gb * (1.0 - rx_ratio), 2)
+        else:
+            daily_rx_gb = round(d_rx_bytes / 1000000000.0, 2)
+            daily_tx_gb = round(d_tx_bytes / 1000000000.0, 2)
         daily_used_gib = round((daily_used_gb * 1000000000.0) / (1024.0 ** 3), 2)
 
-        # Monthly values (5 TB = 5000 GB)
+        # Monthly values (5 TB = 5000 GB) - never allow monthly to be less than today's daily usage
         pending_m_delta = max(0, tot_bytes - int(st["month_ref_bytes"])) / 1000000000.0
         monthly_used_gb = round(float(st.get("month_offset_gb", 0.0)) + pending_m_delta, 2)
+        if monthly_used_gb < daily_used_gb:
+            monthly_used_gb = daily_used_gb
+            st["month_offset_gb"] = round(daily_used_gb, 3)
+            st["month_ref_bytes"] = tot_bytes
+            changed = True
+
+        if changed:
+            self._save_quota_state()
+
         monthly_limit = 5000.0
         monthly_rem_gb = max(0.0, round(monthly_limit - monthly_used_gb, 2))
         monthly_pct = min(100.0, round((monthly_used_gb / monthly_limit) * 100.0, 1))
 
         # Smart daily allowance based on remaining 5TB quota & remaining days until renewal
         rec_daily = round(monthly_rem_gb / max(1.0, math.ceil(cyc["days_remaining_exact"])), 1)
-        daily_limit = 166.7
+        daily_limit = 130.0
         rem_gb = max(0.0, round(daily_limit - daily_used_gb, 2))
         used_pct = min(100.0, round((daily_used_gb / daily_limit) * 100.0, 1))
 
         if not target_dict.get("running", True) and tot_bytes == 0:
             q_status = "OFFLINE"
-        elif daily_used_gb >= 165.0 or monthly_pct >= 98.0:
+        elif r_eco or daily_used_gb >= 130.0 or monthly_pct >= 98.0:
             q_status = "CRITICAL"
-        elif daily_used_gb >= 135.0 or monthly_pct >= 85.0:
+        elif daily_used_gb >= 110.0 or monthly_pct >= 85.0:
             q_status = "WARNING"
         else:
             q_status = "NORMAL"
@@ -590,7 +751,7 @@ class RouterMonitorWorker:
             "raw_current_bytes": tot_bytes,
             "raw_midnight_bytes": int(st["day_rx_base"]) + int(st["day_tx_base"]),
             "status": q_status,
-            "quota_exceeded": daily_used_gb >= 166.7 or monthly_used_gb >= 5000.0,
+            "quota_exceeded": r_eco or daily_used_gb >= 130.0 or monthly_used_gb >= 5000.0,
             "seconds_to_midnight": secs_to_midnight,
         })
 
@@ -649,6 +810,27 @@ class RouterMonitorWorker:
                     "badge": "دوري (كل 3 دقائق)",
                     "badge_color": "emerald",
                     "icon": "fa-solid fa-shield-virus text-emerald-400"
+                },
+                "Script-Dual-Starlink-Eco-Guard": {
+                    "title_ar": "حارس التوفير الذكي لستارلنك 1 و 2 (سقف 130 GB)",
+                    "desc_ar": "يفحص SL1 وSL2 كل دقيقتين. في النهار (12 ظهراً – 12 ليلاً) تحت 130GB يترك كل شيء مفتوحاً بلا تقييد، وفي الليل (00–12) يبقي رصد >100MB على 4M. وعند تجاوز 130 GB يفعّل رصد >100MB (2.5M) ويخفض السرعات وسقف الصحن إلى 35M.",
+                    "badge": "دوري (كل دقيقتين) • 130GB",
+                    "badge_color": "purple",
+                    "icon": "fa-solid fa-shield-halved text-amber-400"
+                },
+                "Script-Dual-Starlink-Midnight-Reset": {
+                    "title_ar": "تصفير منتصف الليل وإعادة كامل السرعات (00:00)",
+                    "desc_ar": "يعمل يومياً 12:00 منتصف الليل: يصفر عداد اليوم لـ SL1 وSL2، ويعيد كامل سرعة الباقات (بدون Burst) ويفك السقف الكلي، مع تفعيل سقف التحميل >100MB عند 4M لفترة الليل وحتى الظهر.",
+                    "badge": "يومي (00:00)",
+                    "badge_color": "emerald",
+                    "icon": "fa-solid fa-arrows-rotate text-emerald-400"
+                },
+                "Script-Night-Heavy-Guard": {
+                    "title_ar": "حارس التحميلات الثقيلة للفترة الصباحية والليلية (12:00 ليلاً – 12:00 ظهراً)",
+                    "desc_ar": "يبدأ 00:00:05 ويفعّل رصد التحميل >100 MB بسقف 4 Mbps فقط (مع بقاء التصفح والباقات كاملة)، ثم عند 12:00 ظهراً يغلق رصد الـ 100MB تماماً لفتح السرعة بفترة الذروة (إلا إذا تجاوز الصحن 130GB) ويدوّن إجمالي التوفير.",
+                    "badge": "يومي (00:00–12:00) • 4M",
+                    "badge_color": "cyan",
+                    "icon": "fa-solid fa-moon text-cyan-400"
                 }
             }
 
@@ -661,10 +843,109 @@ class RouterMonitorWorker:
                 if not m_name:
                     continue
                 s_name = m_name.group(1)
+                m_comment = re.search(r"comment=(.*?)\s+name=", line)
+                s_comment = m_comment.group(1).strip().strip('"') if m_comment else ""
                 m_last = re.search(r"last-started=([0-9\-]+ [0-9:]+)", line)
                 m_count = re.search(r"run-count=([0-9]+)", line)
                 m_src = re.search(r"source=(.*)", line)
                 clean_src = m_src.group(1).replace("rn", "\n").strip() if m_src else ""
+
+                # Parse persistent Eco Mode state from RouterOS script comments
+                if s_name == "Script-Dual-Starlink-Eco-Guard" and s_comment:
+                    for part in s_comment.split("|"):
+                        if part.startswith("SL1="):
+                            val = part[4:]
+                            if val.startswith("ECO@"):
+                                segs = val.split("@")
+                                t_time = segs[1] if len(segs) > 1 else ""
+                                t_gb = segs[2] if len(segs) > 2 else "130GB"
+                                telemetry_data["eco_status"]["sl1"] = {
+                                    "active": True,
+                                    "trigger_time": t_time,
+                                    "trigger_gb": t_gb,
+                                    "mode_label": f"وضع التوفير 130GB نشط (منذ {t_time})"
+                                }
+                                self._sync_eco_alert("SL1", t_time, t_gb, "ACTIVE")
+                            else:
+                                telemetry_data["eco_status"]["sl1"] = {
+                                    "active": False, "trigger_time": "", "trigger_gb": "",
+                                    "mode_label": "طبيعي (كامل السرعة بلا أي تقييد نهاراً • رصد >100MB ليلاً فقط أو عند 130GB)"
+                                }
+                        elif part.startswith("SL2="):
+                            val = part[4:]
+                            if val.startswith("ECO@"):
+                                segs = val.split("@")
+                                t_time = segs[1] if len(segs) > 1 else ""
+                                t_gb = segs[2] if len(segs) > 2 else "130GB"
+                                telemetry_data["eco_status"]["sl2"] = {
+                                    "active": True,
+                                    "trigger_time": t_time,
+                                    "trigger_gb": t_gb,
+                                    "mode_label": f"وضع التوفير 130GB نشط (منذ {t_time})"
+                                }
+                                self._sync_eco_alert("SL2", t_time, t_gb, "ACTIVE")
+                            else:
+                                telemetry_data["eco_status"]["sl2"] = {
+                                    "active": False, "trigger_time": "", "trigger_gb": "",
+                                    "mode_label": "طبيعي (كامل السرعة بلا أي تقييد نهاراً • رصد >100MB ليلاً فقط أو عند 130GB)"
+                                }
+
+                if s_name == "Script-Night-Heavy-Guard" and s_comment:
+                    kv = {}
+                    for seg in s_comment.split("|"):
+                        if "=" in seg:
+                            k, v = seg.split("=", 1)
+                            kv[k.strip()] = v.strip()
+                    win_st = kv.get("WINDOW", "STANDBY")
+                    w_date = kv.get("DATE", "--")
+                    q1 = next((q for q in telemetry_data.get("heavy_dl_queues", []) if q.get("dish") == "SL1"), {})
+                    q2 = next((q for q in telemetry_data.get("heavy_dl_queues", []) if q.get("dish") == "SL2"), {})
+                    if win_st == "ACTIVE":
+                        h1_b = max(0, int(q1.get("raw_bytes", 0)) - int(kv.get("H1_BASE_B", 0) or 0))
+                        h1_d = max(0, int(q1.get("dropped", 0)) - int(kv.get("H1_BASE_D", 0) or 0))
+                        h2_b = max(0, int(q2.get("raw_bytes", 0)) - int(kv.get("H2_BASE_B", 0) or 0))
+                        h2_d = max(0, int(q2.get("dropped", 0)) - int(kv.get("H2_BASE_D", 0) or 0))
+                    else:
+                        h1_b = int(kv.get("H1_BYTES", 0) or 0)
+                        h1_d = int(kv.get("H1_DROP", 0) or 0)
+                        h2_b = int(kv.get("H2_BYTES", 0) or 0)
+                        h2_d = int(kv.get("H2_DROP", 0) or 0)
+
+                    h1_gb = round(h1_b / 1_000_000_000.0, 2)
+                    h2_gb = round(h2_b / 1_000_000_000.0, 2)
+                    s1_gb = round((h1_b * 1.25 + h1_d * 1450) / 1_000_000_000.0, 2) if (h1_b > 0 or h1_d > 0) else 0.0
+                    s2_gb = round((h2_b * 1.25 + h2_d * 1450) / 1_000_000_000.0, 2) if (h2_b > 0 or h2_d > 0) else 0.0
+
+                    tz_off = int(os.getenv("ROUTER_TZ_OFFSET", "3")) * 3600
+                    cur_hr = time.gmtime(time.time() + tz_off).tm_hour
+                    is_night_now = (cur_hr < 12) or (win_st == "ACTIVE")
+                    telemetry_data["night_guard"] = {
+                        "window_active": is_night_now,
+                        "status_label": "فترة الحراسة الليلية نشطة (00:00 – 12:00 • سقف 4M)" if is_night_now else ("فترة الذروة (12:00 – 00:00 • بدون تقييد تحت 130GB)" + (f" • آخر تقرير: {w_date}" if win_st == "DONE" else "")),
+                        "heavy_cap_mbps": 4 if is_night_now else 0,
+                        "threshold_mb": 100,
+                        "date": w_date,
+                        "sl1_heavy_gb": h1_gb,
+                        "sl1_dropped": h1_d,
+                        "sl1_saved_gb": s1_gb,
+                        "sl2_heavy_gb": h2_gb,
+                        "sl2_dropped": h2_d,
+                        "sl2_saved_gb": s2_gb,
+                        "total_saved_gb": round(s1_gb + s2_gb, 2),
+                        "calc_note": "يُحسب التوفير التقديري من حجم التحميلات >100MB التي تم كبحها عند 4M خلال فترة 00:00–12:00 ومن الحزم المقيّدة (Dropped)، ويبقى آخر تقرير فترة محفوظاً للعرض طوال اليوم."
+                    }
+
+                if s_name == "Script-Dual-Starlink-Midnight-Reset" and s_comment and "LAST_ECO=" in s_comment:
+                    reset_m = re.search(r"RESET_AT=([^|]+)", s_comment)
+                    reset_at = reset_m.group(1).strip() if reset_m else ""
+                    last_raw = s_comment.split("LAST_ECO=", 1)[1].split("|RESET_AT=")[0]
+                    for part in last_raw.split("|"):
+                        if part.startswith("SL1=ECO@") or part.startswith("SL2=ECO@"):
+                            d_code = part[:3]
+                            segs = part[4:].split("@")
+                            t_time = segs[1] if len(segs) > 1 else ""
+                            t_gb = segs[2] if len(segs) > 2 else "130GB"
+                            self._sync_eco_alert(d_code, t_time, t_gb, "RESTORED", reset_at)
 
                 s_sched = sched_map.get(s_name, {})
                 s_meta = meta_map.get(s_name, {
@@ -908,8 +1189,12 @@ class RouterMonitorWorker:
                 "/system health print; "
                 ':put "===QUEUES==="; '
                 "/queue simple print stats terse without-paging; "
+                ':put "===QTREE==="; '
+                "/queue tree print stats terse without-paging; "
                 ':put "===ACTIVE_PPP==="; '
                 "/ppp active print detail; "
+                ':put "===ECO_ENV==="; '
+                "/system script environment print without-paging; "
                 ':put "===LOG_START==="; :local logs [/log find]; :local total [:len $logs]; :local s 0; :if ($total > 15) do={ :set s ($total - 15) }; :for i from=$s to=($total - 1) do={ :local id ($logs->$i); :put (([/log get $id time]) . " # " . ([/log get $id topics]) . " # " . ([/log get $id message])) }; :put "===LOG_END===";'
             )
             with self.cmd_lock:
@@ -1208,7 +1493,22 @@ class RouterMonitorWorker:
                 "history_windows": peak_tracker["history_10m_windows"][:12]
             }
 
-            # 6. Dual Starlink Daily & Monthly Quota Tracking (5TB/month = ~166.7GB/day guide each)
+            # Parse RouterOS global script environment variables (daily baselines & monthly anchors)
+            router_env: Dict[str, Any] = {}
+            if "===ECO_ENV===" in raw_out and "===LOG_START===" in raw_out:
+                env_chunk = raw_out.split("===ECO_ENV===")[1].split("===LOG_START===")[0]
+                for eline in env_chunk.splitlines():
+                    em = re.match(r"^\s*\d+\s+([A-Za-z0-9_]+)\s+(.*)$", eline)
+                    if em:
+                        ek, ev = em.group(1).strip(), em.group(2).strip()
+                        if ev in ("true", "false"):
+                            router_env[ek] = (ev == "true")
+                        elif ev.isdigit():
+                            router_env[ek] = int(ev)
+                        else:
+                            router_env[ek] = ev
+
+            # 6. Dual Starlink Daily & Monthly Quota Tracking (130GB Eco limit / 5TB monthly)
             tz_offset = int(os.getenv("ROUTER_TZ_OFFSET", "3")) * 3600
             router_local_ts = current_ts + tz_offset
             now_t = time.gmtime(router_local_ts)
@@ -1221,19 +1521,19 @@ class RouterMonitorWorker:
                 self._update_starlink_quota(
                     "sl1", telemetry_data["starlink"],
                     sl1_info["rx_bytes"], sl1_info["tx_bytes"],
-                    local_date_str, month_key, secs_to_midnight
+                    local_date_str, month_key, secs_to_midnight, router_env
                 )
             if sl2_info["rx_bytes"] > 0 or sl2_info["tx_bytes"] > 0 or sl2_info["running"]:
                 self._update_starlink_quota(
                     "sl2", telemetry_data["starlink2"],
                     sl2_info["rx_bytes"], sl2_info["tx_bytes"],
-                    local_date_str, month_key, secs_to_midnight
+                    local_date_str, month_key, secs_to_midnight, router_env
                 )
 
             # 6b. Parse Simple Queues Live Stats (SL1 & SL2 PCQ health)
             queues_parsed = []
-            if "===QUEUES===" in raw_out and "===ACTIVE_PPP===" in raw_out:
-                q_chunk = raw_out.split("===QUEUES===")[1].split("===ACTIVE_PPP===")[0]
+            if "===QUEUES===" in raw_out and "===QTREE===" in raw_out:
+                q_chunk = raw_out.split("===QUEUES===")[1].split("===QTREE===")[0]
                 for qb in re.split(r"\n\s*\d+\s+", "\n" + q_chunk):
                     qn_m = re.search(r'name="([^"]+)"', qb)
                     qt_m = re.search(r"target=([^\s]+)", qb)
@@ -1257,6 +1557,31 @@ class RouterMonitorWorker:
                             "dropped": int(qd_m.group(2)) if qd_m else 0
                         })
             telemetry_data["queues"] = queues_parsed
+
+            # 6c. Parse Queue Tree Heavy-Download Caps (SL1 & SL2 >15MB flows)
+            qtree_parsed = []
+            if "===QTREE===" in raw_out and "===ACTIVE_PPP===" in raw_out:
+                qt_chunk = raw_out.split("===QTREE===")[1].split("===ACTIVE_PPP===")[0]
+                for qtb in re.split(r"\n\s*\d+\s+", "\n" + qt_chunk):
+                    qtn_m = re.search(r'name="([^"]+)"', qtb)
+                    qtr_m = re.search(r"(?<![-\w])rate=([0-9]+)", qtb)
+                    qtb_m = re.search(r"(?<![-\w])bytes=([0-9]+)", qtb)
+                    qtd_m = re.search(r"(?<![-\w])dropped=([0-9]+)", qtb)
+                    qtp_m = re.search(r"(?<![-\w])pcq-queues=([0-9]+)", qtb)
+                    if qtn_m:
+                        qt_name = qtn_m.group(1).strip()
+                        qt_bps = float(qtr_m.group(1)) if qtr_m else 0.0
+                        qt_bytes = int(qtb_m.group(1)) if qtb_m else 0
+                        qtree_parsed.append({
+                            "name": qt_name,
+                            "dish": "SL2" if "SL2" in qt_name else "SL1",
+                            "rate_mbps": round(qt_bps / 1_000_000.0, 2),
+                            "raw_bytes": qt_bytes,
+                            "total_gb": round(qt_bytes / 1_000_000_000.0, 2),
+                            "dropped": int(qtd_m.group(1)) if qtd_m else 0,
+                            "active_flows": int(qtp_m.group(1)) if qtp_m else 0
+                        })
+            telemetry_data["heavy_dl_queues"] = qtree_parsed
 
             # 7. Parse Per-Subscriber Instant Bandwidth
             user_bandwidth = {}
@@ -1402,8 +1727,8 @@ class RouterMonitorWorker:
 
             telemetry_data["system_logs"] = parsed_logs
 
-            # 10. Fetch / Refresh Automation Scripts & Schedulers every 60 seconds
-            if time.time() - self.last_scripts_fetch > 60 or not self.cached_scripts:
+            # 10. Fetch / Refresh Automation Scripts & Schedulers every 15 seconds (also syncs Eco state)
+            if time.time() - self.last_scripts_fetch > 15 or not self.cached_scripts:
                 self.fetch_scripts()
 
             # 11. Fetch / Refresh User Manager Subscribers every 45 seconds
@@ -2102,6 +2427,13 @@ async def calibrate_monthly_quota(payload: Dict[str, Any]):
         cyc_now = compute_billing_cycle(time.time(), tz_offset, int(st.get("billing_day", sched_def["billing_day"])), int(st.get("billing_hour", sched_def["billing_hour"])))
         target_t["recommended_daily_gb"] = round(m_rem / max(1.0, math.ceil(cyc_now["days_remaining_exact"])), 1)
         msgs.append(f"الشهرية: {m_val:.1f} GB")
+        if worker.ssh:
+            try:
+                prefix = "SL1" if dish == "sl1" else "SL2"
+                with worker.cmd_lock:
+                    worker.ssh.exec_command(f':global {prefix}MonthBaseGB "{m_val:.2f}"; :global {prefix}MonthRefBytes {curr_bytes}', timeout=5)
+            except Exception:
+                pass
 
     if has_daily:
         try:
@@ -2112,11 +2444,22 @@ async def calibrate_monthly_quota(payload: Dict[str, Any]):
             return {"success": False, "message": "قيمة الكوتا اليومية يجب أن تكون بين 0 و 5000 GB"}
         st["day_offset_gb"] = round(d_val, 2)
         st["day_ref_bytes"] = curr_bytes
-        d_limit = float(target_t.get("daily_limit_gb", 166.7))
+        d_limit = float(target_t.get("daily_limit_gb", 130.0))
         target_t["daily_used_gb"] = round(d_val, 2)
         target_t["daily_remaining_gb"] = max(0.0, round(d_limit - d_val, 2))
         target_t["daily_usage_pct"] = min(100.0, round((d_val / d_limit) * 100.0, 1))
         msgs.append(f"اليومية: {d_val:.1f} GB")
+        if worker.ssh:
+            try:
+                prefix = "SL1" if dish == "sl1" else "SL2"
+                d_bytes = int(round(d_val * 1000000000))
+                with worker.cmd_lock:
+                    worker.ssh.exec_command(
+                        f':global {prefix}OffsetBytes {d_bytes}; :global {prefix}MidnightBytes {curr_bytes}; /system script run Script-Dual-Starlink-Eco-Guard',
+                        timeout=6
+                    )
+            except Exception:
+                pass
 
     worker._save_quota_state()
 
@@ -2124,6 +2467,50 @@ async def calibrate_monthly_quota(payload: Dict[str, Any]):
     detail_str = " | ".join(msgs)
     worker.add_event(f"🎚️ ضبط كوتا وموعد تجديد {label} ({detail_str})", "calibrate")
     return {"success": True, "message": f"تم حفظ إعدادات {label} ({detail_str})"}
+
+
+@app.post("/api/eco/dismiss")
+async def dismiss_eco_alert(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+
+    alert_id = (payload.get("id") or "").strip()
+    dismissed = worker.quota_state.setdefault("dismissed_eco_ids", [])
+    alerts = worker.quota_state.setdefault("pinned_eco_alerts", [])
+
+    if alert_id == "all":
+        for a in alerts:
+            aid = a.get("id")
+            if aid and aid not in dismissed:
+                dismissed.append(aid)
+    elif alert_id:
+        if alert_id not in dismissed:
+            dismissed.append(alert_id)
+
+    worker.quota_state["dismissed_eco_ids"] = dismissed[-50:]
+    worker._save_quota_state()
+    telemetry_data["eco_alerts"] = [a for a in alerts if a.get("id") not in dismissed]
+    return {"success": True, "eco_alerts": telemetry_data["eco_alerts"], "message": "تم إخفاء التنبيه المثبت"}
+
+
+@app.post("/api/eco/restore")
+async def restore_eco_normal_mode(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+    if not worker.ssh:
+        return {"success": False, "message": "الاتصال بالمايكروتك غير متاح حالياً"}
+
+    try:
+        with worker.cmd_lock:
+            stdin, stdout, stderr = worker.ssh.exec_command('/system script run Script-Dual-Starlink-Midnight-Reset', timeout=10)
+            stdout.read()
+        worker.add_event("⚡ تمت إعادة SL1 و SL2 يدوياً إلى وضع السرعة الطبيعية", "eco_restore")
+        worker.fetch_scripts()
+        return {"success": True, "message": "تم استرجاع السرعات الطبيعية لـ SL1 و SL2 بنجاح"}
+    except Exception as e:
+        return {"success": False, "message": str(e)}
 
 
 # Static Files Delivery
