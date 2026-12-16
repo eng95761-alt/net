@@ -168,6 +168,16 @@ def translate_log_message(topic: str, msg: str) -> dict:
     elif "NIGHT-GUARD-END" in m:
         ar = "☀️ انتهاء فترة الليل (12:00 ظهراً): إيقاف تقييد الـ 100MB لفتح كامل السرعة بفترة الذروة (إلا عند تجاوز 130GB)"
         sev = "info"
+    elif "AUTO-DIVERT]" in m:
+        f_m = re.search(r"from=([^\s]+)", m)
+        t_m = re.search(r"to=([^\s]+)", m)
+        f_lbl = "ستارلنك 2" if (f_m and f_m.group(1) == "SL2") else "ستارلنك 1"
+        t_lbl = "ستارلنك 1" if (t_m and t_m.group(1) == "SL1") else "ستارلنك 2"
+        ar = f"🔀 تحويل ذكي تلقائي: {f_lbl} بلغ 130 GB ➔ تم نقل كل المشتركين إلى {t_lbl} بكامل السرعة بدون كبح!"
+        sev = "warning"
+    elif "AUTO-DIVERT-END" in m:
+        ar = "⚖️ وصل الصحنان معاً إلى 130 GB ➔ تمت إعادة التوزيع 50/50 بين SL1 و SL2 مع تفعيل وضع الكبح والتوفير!"
+        sev = "error"
     elif "assigned" in m and "DHCP" in m:
         ar = f"توزيع عنوان IP جديد من خادم DHCP: {m}"
     elif "deassigned" in m and "DHCP" in m:
@@ -393,35 +403,42 @@ telemetry_data: Dict[str, Any] = {
         "sl1": {"active": False, "trigger_time": "", "trigger_gb": "", "mode_label": "طبيعي (كامل السرعة بلا أي تقييد نهاراً • رصد >100MB ليلاً فقط أو عند 130GB)"},
         "sl2": {"active": False, "trigger_time": "", "trigger_gb": "", "mode_label": "طبيعي (كامل السرعة بلا أي تقييد نهاراً • رصد >100MB ليلاً فقط أو عند 130GB)"}
     },
+    "divert_status": {
+        "active": False,
+        "mode": "NONE",
+        "label_ar": "توزيع متوازن 50/50 (SL1 + SL2)",
+        "trigger_time": "",
+        "trigger_gb": ""
+    },
     "eco_alerts": [],
     "network_notes": [
         {
             "id": "full-speed-100mb-qos",
-            "title": "فترة الذروة (12 ظهراً – 12 ليلاً): مفتوحة بالكامل بلا أي تقييد",
-            "badge": "سرعة كاملة 100%",
+            "title": "المرحلة 0 (الوضع الطبيعي): سرعة كاملة 100% نهاراً بدون تقييد",
+            "badge": "12ظ – 12ل مفتوح",
             "color": "cyan",
-            "body": "تم إلغاء الـ Burst والسقف الكلي، وإلغاء حتى رصد الـ 100 MB في فترة الذروة (12 ظهراً – 12 ليلاً) طالما الاستهلاك تحت 130 GB، لتعمل راوترات الهوتسبوت (master و a و aa و aaa) وكل المشتركين بأعلى جودة."
+            "body": "لا يوجد Burst ولا سقف كلي للصحن، ورصد الـ 100 MB مغلق تماماً في فترة الذروة (12 ظهراً – 12 ليلاً) طالما الصحنان تحت 130 GB، لتعمل راوترات الهوتسبوت (master, a, aa, aaa) وكل المشتركين بكامل السرعة."
         },
         {
-            "id": "night-heavy-guard",
-            "title": "حارس فترة الليل والصباح (12:00 ليلاً – 12:00 ظهراً)",
-            "badge": "توفير 00–12",
+            "id": "auto-divert-stage1",
+            "title": "المرحلة 1 (التحويل الذكي عند امتلاء أحد الصحنين 130 GB)",
+            "badge": "تحويل بلا انقطاع",
             "color": "blue",
-            "body": "من الساعة 12 ليلاً حتى 12 ظهراً فقط (فترة التحديثات والتحميلات الثقيلة الصامتة) ينخفض سقف التحميلات >100 MB تلقائياً إلى 4 Mbps مع بقاء التصفح والمشاهدة العادية بكامل السرعة، ويتم حساب ما وفّره الحارس لكل جهاز."
+            "body": "إذا وصل أحد الصحنين إلى 130 GB وكان الصحن الآخر لا يزال فيه مجال (< 125 GB)، يتم عبر Mangle تحويل جميع المشتركين إليه فوراً (بدون فصل PPPoE) وتنظيف جلسات الـ NAT ليتابع الكل بكامل السرعة."
         },
         {
             "id": "eco-130gb-guard",
-            "title": "حارس الـ 130 GB (المرونة 20–30 GB المتبقية)",
+            "title": "المرحلة 2 (امتلاء الصحنين معاً 130 GB ➔ فك التحويل + الكبح)",
             "badge": "حماية 130GB",
             "color": "amber",
-            "body": "عند تجاوز أي صحن (SL1 أو SL2) حاجز 130 GB يومياً، يتم تفعيل رصد >100 MB بسقف 2.5M وخفض سرعات الباقات تدريجياً وسقف الصحن إلى 35M للسيطرة على آخر 20–30 GB دون انقطاع الخدمة حتى 00:00."
+            "body": "عند وصول الصحن الثاني أيضاً إلى 130 GB، يلغي الراوتر التحويل ويعيد التوزيع 50/50 بين الصحنين، ثم يفعّل الكبح التلقائي (خفض الباقات تدريجياً، رصد >100MB بسقف 2.5M، وسقف الصحن 35M) وتُثبّت رسالة التنبيه."
         },
         {
-            "id": "sl-balancing-and-nael",
-            "title": "توازن SL1/SL2 وملاحظة حساب (nael) للفحص",
-            "badge": "توازن + فحص",
+            "id": "night-and-nael",
+            "title": "حارس الفجر (12ص–12ظ) + توازن SL1/SL2 + حساب nael",
+            "badge": "فجر 4M + فحص",
             "color": "purple",
-            "body": "تم نقل admin@dpower151 (20M) و hos@dpower151 (10M) إلى SL1 لموازنة الحمل. وحساب nael (unlimeted SL2) مخصص للفحص فقط ولا يدخل ضمن استهلاك المشتركين."
+            "body": "من 12 ليلاً حتى 12 ظهراً يتفعّل رصد >100 MB بسقف 4M لكبح التحديثات الليلية وحساب التوفير لكل جهاز. وحساب nael مخصص للفحص فقط ولا يدخل ضمن استهلاك المشتركين."
         }
     ]
 }
@@ -812,15 +829,15 @@ class RouterMonitorWorker:
                     "icon": "fa-solid fa-shield-virus text-emerald-400"
                 },
                 "Script-Dual-Starlink-Eco-Guard": {
-                    "title_ar": "حارس التوفير الذكي لستارلنك 1 و 2 (سقف 130 GB)",
-                    "desc_ar": "يفحص SL1 وSL2 كل دقيقتين. في النهار (12 ظهراً – 12 ليلاً) تحت 130GB يترك كل شيء مفتوحاً بلا تقييد، وفي الليل (00–12) يبقي رصد >100MB على 4M. وعند تجاوز 130 GB يفعّل رصد >100MB (2.5M) ويخفض السرعات وسقف الصحن إلى 35M.",
+                    "title_ar": "حارس التوفير والتحويل الذكي لستارلنك 1 و 2 (130 GB)",
+                    "desc_ar": "يفحص SL1 وSL2 كل دقيقتين: إذا امتلأ أحد الصحنين (130GB) والآخر فيه مجال (<125GB) يحوّل كل المشتركين عليه تلقائياً بدون قطع وبكامل السرعة؛ وإذا امتلأ الصحنان معاً يعيد التوزيع 50/50 ويفعّل الكبح وتثبيت التنبيه.",
                     "badge": "دوري (كل دقيقتين) • 130GB",
                     "badge_color": "purple",
                     "icon": "fa-solid fa-shield-halved text-amber-400"
                 },
                 "Script-Dual-Starlink-Midnight-Reset": {
-                    "title_ar": "تصفير منتصف الليل وإعادة كامل السرعات (00:00)",
-                    "desc_ar": "يعمل يومياً 12:00 منتصف الليل: يصفر عداد اليوم لـ SL1 وSL2، ويعيد كامل سرعة الباقات (بدون Burst) ويفك السقف الكلي، مع تفعيل سقف التحميل >100MB عند 4M لفترة الليل وحتى الظهر.",
+                    "title_ar": "تصفير منتصف الليل وإعادة التوزيع والسرعات (00:00)",
+                    "desc_ar": "يعمل يومياً 12:00 منتصف الليل: يلغي أي تحويل مسار، يعيد التوزيع 50/50 وكامل السرعات، يصفر عداد اليوم لـ SL1 وSL2، ويفعّل حارس الليل 4M (>100MB) حتى الظهر.",
                     "badge": "يومي (00:00)",
                     "badge_color": "emerald",
                     "icon": "fa-solid fa-arrows-rotate text-emerald-400"
@@ -888,6 +905,30 @@ class RouterMonitorWorker:
                                 telemetry_data["eco_status"]["sl2"] = {
                                     "active": False, "trigger_time": "", "trigger_gb": "",
                                     "mode_label": "طبيعي (كامل السرعة بلا أي تقييد نهاراً • رصد >100MB ليلاً فقط أو عند 130GB)"
+                                }
+                        elif part.startswith("DIVERT="):
+                            dval = part[7:]
+                            if dval.startswith("SL2_TO_SL1@") or dval.startswith("SL1_TO_SL2@"):
+                                segs = dval.split("@")
+                                dmode = segs[0]
+                                dtime = segs[1] if len(segs) > 1 else ""
+                                dgb = segs[2] if len(segs) > 2 else "130GB"
+                                from_lbl = "ستارلنك 2" if dmode == "SL2_TO_SL1" else "ستارلنك 1"
+                                to_lbl = "ستارلنك 1" if dmode == "SL2_TO_SL1" else "ستارلنك 2"
+                                telemetry_data["divert_status"] = {
+                                    "active": True,
+                                    "mode": dmode,
+                                    "label_ar": f"🔀 تحويل ذكي نشط: {from_lbl} بلغ {dgb} ➔ كل المشتركين على {to_lbl} بكامل السرعة (منذ {dtime})",
+                                    "trigger_time": dtime,
+                                    "trigger_gb": dgb
+                                }
+                            else:
+                                telemetry_data["divert_status"] = {
+                                    "active": False,
+                                    "mode": "NONE",
+                                    "label_ar": "توزيع متوازن 50/50 (SL1 + SL2)",
+                                    "trigger_time": "",
+                                    "trigger_gb": ""
                                 }
 
                 if s_name == "Script-Night-Heavy-Guard" and s_comment:
