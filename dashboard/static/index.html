@@ -956,7 +956,7 @@
                                     <span>المستهلك اليوم (RX+TX):</span>
                                     <div class="flex items-center gap-2">
                                         <span id="starlink-used-gb" class="text-sm font-bold text-purple-300">0.00 GB</span>
-                                        <button onclick="openCalibrateModal('sl1', 'daily')" title="تعديل يدوي للاستهلاك اليومي" class="px-1.5 py-0.5 rounded bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 text-[10px] font-cairo transition">✏️ تعديل</button>
+                                        <span title="يُقاس تلقائياً من عدادات المايكروتك الحقيقية وهو المعتمد في أتمتة 130 GB والتحويل" class="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 text-[10px] font-cairo">🔒 قياس المايكروتك</span>
                                     </div>
                                 </div>
                                 <div class="w-full bg-cyber-800 h-2 rounded-full overflow-hidden">
@@ -1078,7 +1078,7 @@
                                     <span>المستهلك اليوم (RX+TX):</span>
                                     <div class="flex items-center gap-2">
                                         <span id="sl2-used-gb" class="text-sm font-bold text-emerald-300">0.00 GB</span>
-                                        <button onclick="openCalibrateModal('sl2', 'daily')" title="تعديل يدوي للاستهلاك اليومي" class="px-1.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-[10px] font-cairo transition">✏️ تعديل</button>
+                                        <span title="يُقاس تلقائياً من عدادات المايكروتك الحقيقية وهو المعتمد في أتمتة 130 GB والتحويل" class="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 text-[10px] font-cairo">🔒 قياس المايكروتك</span>
                                     </div>
                                 </div>
                                 <div class="w-full bg-cyber-800 h-2 rounded-full overflow-hidden">
@@ -1130,6 +1130,33 @@
                         <span>رينج المشتركين: 172.18.x.x (Via-Starlink2)</span>
                     </span>
                     <span class="text-teal-300 font-semibold font-mono text-[11px]">التراكمي بالمنفذ: <span id="quicknet-total-data-all">0.00 GB</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2b. Personal Manual Display Cards (Isolated from MikroTik Automation) -->
+        <div id="personal-cards-section" class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border border-cyan-500/25">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
+                        <i class="fa-solid fa-note-sticky text-base"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="text-sm sm:text-base font-bold text-white">بطاقات العرض اليدوية وحساباتي الشخصية</h2>
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-500/15 text-slate-300 border border-slate-500/30 font-cairo">عرض يدوي مستقل • لا يؤثر على المايكروتك</span>
+                        </div>
+                        <p class="text-[11px] text-gray-400 font-cairo">اكتب هنا أرقامك ومتابعاتك الخاصة للحسابات الشخصية بحرية تامة دون أن يتغير حساب الـ 130 GB أو تحويل المشتركين في الراوتر</p>
+                    </div>
+                </div>
+                <button onclick="openPersonalCardModal()" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-bold font-cairo flex items-center gap-1.5 transition self-start sm:self-auto">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>إضافة بطاقة يدوية</span>
+                </button>
+            </div>
+            <div id="personal-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div class="p-3.5 rounded-xl bg-cyber-900/50 border border-dashed border-cyber-border text-center text-xs text-gray-400 font-cairo col-span-full">
+                    لا توجد بطاقات شخصية مضافة حالياً — اضغط «إضافة بطاقة يدوية» لتدوين أي قراءة أو ملاحظة خاصة بك.
                 </div>
             </div>
         </div>
@@ -2037,7 +2064,7 @@
                 <button onclick="closeCalibrateModal()" class="w-7 h-7 rounded-lg bg-cyber-800 text-gray-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <p class="text-[11px] text-gray-300 leading-relaxed">
-                حدّد يوم وساعة التجديد الشهري لكل ستارلنك ليصفر الـ 5 تيرا تلقائياً كل شهر جديد، وعدّل الاستهلاك يدوياً ليشمل المستخدمين المباشرين على راوتر ستارلنك:
+                حدّد يوم وساعة التجديد الشهري لكل ستارلنك ليصفر الـ 5 تيرا تلقائياً كل شهر جديد، أو عدّل الكوتا الشهرية يدوياً (ملاحظة: العداد اليومي 130 GB وأتمتة التحويل والتخفيض تُقاس وتُنفّذ مباشرة من المايكروتك فقط):
             </p>
             <div class="space-y-3 text-xs">
                 <div>
@@ -2075,18 +2102,55 @@
                     </div>
                     <span class="text-[10px] text-gray-400 block">1 تيرا = 1,000 GB · الحد الشهري الكامل = 5,000 GB</span>
                 </div>
-                <div class="p-3 rounded-xl bg-cyber-900/70 border border-cyber-border space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <label class="font-bold text-emerald-300">المستهلك اليومي الحالي (GB):</label>
-                        <span class="text-[10px] font-mono text-gray-400">من أصل 130.0 GB</span>
-                    </div>
-                    <input id="cal-daily-gb-input" type="number" step="0.1" min="0" max="5000" placeholder="مثال: 45.5" class="w-full px-3 py-2 rounded-xl bg-cyber-800 border border-cyber-border text-white font-mono focus:outline-none focus:border-emerald-500">
-                </div>
             </div>
             <div class="flex items-center justify-end gap-2 pt-1">
                 <button onclick="closeCalibrateModal()" class="px-4 py-2 rounded-xl bg-cyber-800 text-gray-300 text-xs font-bold">إلغاء</button>
                 <button id="cal-save-btn" onclick="confirmCalibrateQuota()" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-1.5">
                     <i class="fa-solid fa-check"></i> حفظ الإعدادات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Personal Manual Card Create/Edit Modal -->
+    <div id="personal-card-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="glass-panel max-w-md w-full rounded-2xl p-5 sm:p-6 space-y-3.5 border border-cyan-500/30 font-cairo">
+            <div class="flex items-center justify-between border-b border-cyber-border pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-note-sticky text-cyan-400"></i>
+                    <h3 id="pc-modal-title" class="text-sm font-bold text-white">إضافة بطاقة عرض يدوية</h3>
+                </div>
+                <button onclick="closePersonalCardModal()" class="w-7 h-7 rounded-lg bg-cyber-800 text-gray-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="hidden" id="pc-id-input" value="">
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-gray-300 mb-1">اسم الحساب أو البطاقة:</label>
+                    <input id="pc-title-input" type="text" placeholder="مثال: حسابي الشخصي / استهلاك المنزل" class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-300 mb-1">القيمة / الرقم الظاهر بالبطاقة:</label>
+                    <input id="pc-value-input" type="text" placeholder="مثال: 85.4 GB / متبقي 44 GB / شغال ممتاز" class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white font-mono focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-300 mb-1">ملاحظة تفصيلية (اختياري):</label>
+                    <textarea id="pc-note-input" rows="3" placeholder="اكتب أي تفاصيل أو حسابات شخصية هنا..." class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white focus:outline-none focus:border-cyan-500"></textarea>
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-300 mb-1">لون البطاقة:</label>
+                    <select id="pc-color-input" class="w-full px-3 py-2 rounded-xl bg-cyber-900 border border-cyber-border text-white">
+                        <option value="cyan">أزرق سماوي (Cyan)</option>
+                        <option value="purple">بنفسجي (Purple)</option>
+                        <option value="emerald">أخضر زمردي (Emerald)</option>
+                        <option value="amber">كهرماني (Amber)</option>
+                        <option value="blue">أزرق (Blue)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button onclick="closePersonalCardModal()" class="px-4 py-2 rounded-xl bg-cyber-800 text-gray-300 text-xs font-bold">إلغاء</button>
+                <button id="pc-save-btn" onclick="savePersonalCard()" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-check"></i> حفظ البطاقة
                 </button>
             </div>
         </div>
@@ -2845,6 +2909,13 @@
                     badgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/30 w-fit">Local</span>`;
                 }
 
+                const divertPill = item.diverted && item.divert_label
+                    ? `<span class="mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/40 flex items-center gap-1 w-fit font-cairo">
+                        <i class="fa-solid fa-shuffle text-[9px]"></i> ${item.divert_label}
+                       </span>`
+                    : '';
+                badgeHtml = `<div class="flex flex-col gap-0.5">${badgeHtml}${divertPill}</div>`;
+
                 // Live Speed Pill with Glowing Download Indicator
                 const isHeavy = item.download_mbps > 5.0;
                 const isMedium = item.download_mbps > 1.0;
@@ -2890,9 +2961,12 @@
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                                 <span class="font-bold text-white text-sm font-mono tracking-wide">${item.name}</span>
                             </div>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${serviceBorder} font-cairo">
-                                <i class="${serviceIcon} text-[9px] mr-1"></i> ${item.service}
-                            </span>
+                            <div class="flex flex-col items-end gap-1">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${serviceBorder} font-cairo">
+                                    <i class="${serviceIcon} text-[9px] mr-1"></i> ${item.service}
+                                </span>
+                                ${divertPill}
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -3193,6 +3267,134 @@
                         </div>
                     `;
                 }).join('');
+            }
+
+            renderPersonalCards(data.personal_cards || []);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+        }
+
+        function renderPersonalCards(cards) {
+            const grid = document.getElementById('personal-cards-grid');
+            if (!grid) return;
+            const list = Array.isArray(cards) ? cards : [];
+            window.personalCardsCache = list;
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="p-3.5 rounded-xl bg-cyber-900/50 border border-dashed border-cyber-border text-center text-xs text-gray-400 font-cairo col-span-full">
+                        لا توجد بطاقات شخصية مضافة حالياً — اضغط «إضافة بطاقة يدوية» لتدوين أي قراءة أو ملاحظة خاصة بك.
+                    </div>
+                `;
+                return;
+            }
+            const colorMap = {
+                cyan: 'border-cyan-500/35 bg-cyan-500/5 text-cyan-300',
+                purple: 'border-purple-500/35 bg-purple-500/5 text-purple-300',
+                emerald: 'border-emerald-500/35 bg-emerald-500/5 text-emerald-300',
+                amber: 'border-amber-500/35 bg-amber-500/5 text-amber-300',
+                blue: 'border-blue-500/35 bg-blue-500/5 text-blue-300'
+            };
+            grid.innerHTML = list.map(c => {
+                const cls = colorMap[c.color] || colorMap.cyan;
+                const safeId = escapeHtml(c.id);
+                return `
+                    <div class="p-3.5 rounded-xl bg-cyber-900/80 border ${cls.split(' ')[0]} space-y-2 relative">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="px-2 py-0.5 rounded text-[9px] font-bold border ${cls} font-cairo inline-block mb-1">عرض يدوي شخصي</span>
+                                <h3 class="text-sm font-bold text-white font-cairo truncate">${escapeHtml(c.title)}</h3>
+                            </div>
+                            <div class="flex items-center gap-1 flex-shrink-0">
+                                <button onclick="openPersonalCardModal('${safeId}')" title="تعديل البطاقة" class="w-7 h-7 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 flex items-center justify-center text-[11px] transition">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button onclick="deletePersonalCard('${safeId}')" title="حذف البطاقة" class="w-7 h-7 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-400 border border-red-500/30 flex items-center justify-center text-[11px] transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="text-lg font-black font-mono ${cls.split(' ')[2]} break-words">${escapeHtml(c.value_text)}</div>
+                        ${c.note ? `<p class="text-[11px] text-gray-300 font-cairo leading-relaxed whitespace-pre-line">${escapeHtml(c.note)}</p>` : ''}
+                        <div class="text-[10px] text-gray-500 font-mono pt-1 border-t border-cyber-border/50">آخر تحديث: ${escapeHtml(c.updated_at || '--')}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openPersonalCardModal(cardId = '') {
+            const modal = document.getElementById('personal-card-modal');
+            const list = Array.isArray(window.personalCardsCache) ? window.personalCardsCache : [];
+            const found = cardId ? list.find(x => x.id === cardId) : null;
+            document.getElementById('pc-id-input').value = found ? found.id : '';
+            document.getElementById('pc-title-input').value = found ? (found.title || '') : '';
+            document.getElementById('pc-value-input').value = found ? (found.value_text || '') : '';
+            document.getElementById('pc-note-input').value = found ? (found.note || '') : '';
+            document.getElementById('pc-color-input').value = found ? (found.color || 'cyan') : 'cyan';
+            document.getElementById('pc-modal-title').innerText = found ? 'تعديل البطاقة اليدوية' : 'إضافة بطاقة عرض يدوية';
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closePersonalCardModal() {
+            const modal = document.getElementById('personal-card-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function savePersonalCard() {
+            const btn = document.getElementById('pc-save-btn');
+            const id = document.getElementById('pc-id-input').value.trim();
+            const title = document.getElementById('pc-title-input').value.trim();
+            const value_text = document.getElementById('pc-value-input').value.trim();
+            const note = document.getElementById('pc-note-input').value.trim();
+            const color = document.getElementById('pc-color-input').value;
+            if (!title) {
+                showToast('يرجى كتابة اسم البطاقة أو الحساب', 'error');
+                return;
+            }
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/personal-cards/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id || null, title, value_text, note, color, auth_token: getAuthToken() })
+                });
+                const r = await res.json();
+                if (r.success) {
+                    showToast(`✅ ${r.message}`, 'login');
+                    closePersonalCardModal();
+                    renderPersonalCards(r.personal_cards || []);
+                    fetchTelemetryRest();
+                } else {
+                    if (r.message && r.message.includes('غير مصرح')) { promptReAuth(() => savePersonalCard()); return; }
+                    showToast(`❌ ${r.message || 'تعذر حفظ البطاقة'}`, 'error');
+                }
+            } catch (e) {
+                showToast(`❌ ${e.message}`, 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function deletePersonalCard(cardId) {
+            if (!confirm('هل تريد حذف هذه البطاقة اليدوية؟')) return;
+            try {
+                const res = await fetch('/api/personal-cards/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: cardId, auth_token: getAuthToken() })
+                });
+                const r = await res.json();
+                if (r.success) {
+                    showToast(`🗑️ ${r.message}`, 'success');
+                    renderPersonalCards(r.personal_cards || []);
+                    fetchTelemetryRest();
+                } else {
+                    if (r.message && r.message.includes('غير مصرح')) { promptReAuth(() => deletePersonalCard(cardId)); return; }
+                    showToast(`❌ ${r.message || 'تعذر حذف البطاقة'}`, 'error');
+                }
+            } catch (e) {
+                showToast(`❌ ${e.message}`, 'error');
             }
         }
 
@@ -3949,6 +4151,17 @@
                                 <i class="${srvIcon} text-[10px]"></i>
                                 <span>${u.group}</span>
                             </span>
+                            ${(() => {
+                                const ds = telemetryState?.divert_status;
+                                if (!u.is_online || !ds?.active) return '';
+                                if (ds.mode === 'SL2_TO_SL1' && u.service_type === 'Starlink2') {
+                                    return '<span class="mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/40 inline-flex items-center gap-1 font-cairo"><i class="fa-solid fa-shuffle text-[9px]"></i> يسحب حالياً من SL1</span>';
+                                }
+                                if (ds.mode === 'SL1_TO_SL2' && u.service_type === 'Starlink') {
+                                    return '<span class="mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 inline-flex items-center gap-1 font-cairo"><i class="fa-solid fa-shuffle text-[9px]"></i> يسحب حالياً من SL2</span>';
+                                }
+                                return '';
+                            })()}
                         </td>
                         <td class="py-2.5 px-3">
                             <div>
@@ -4025,6 +4238,17 @@
                             <div class="p-2 rounded-xl bg-cyber-900/80 border border-cyber-border">
                                 <span class="text-[10px] text-gray-400 block font-cairo">📦 الباقة والسرعة:</span>
                                 <span class="font-bold text-amber-300 text-xs font-mono block truncate">${u.group}</span>
+                                ${(() => {
+                                    const ds = telemetryState?.divert_status;
+                                    if (!u.is_online || !ds?.active) return '';
+                                    if (ds.mode === 'SL2_TO_SL1' && u.service_type === 'Starlink2') {
+                                        return '<span class="mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/40 inline-flex items-center gap-1 font-cairo"><i class="fa-solid fa-shuffle text-[8px]"></i> يسحب حالياً من SL1</span>';
+                                    }
+                                    if (ds.mode === 'SL1_TO_SL2' && u.service_type === 'Starlink') {
+                                        return '<span class="mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 inline-flex items-center gap-1 font-cairo"><i class="fa-solid fa-shuffle text-[8px]"></i> يسحب حالياً من SL2</span>';
+                                    }
+                                    return '';
+                                })()}
                             </div>
                             <div class="p-2 rounded-xl bg-cyber-900/80 border border-cyber-border">
                                 <span class="text-[10px] text-gray-400 block font-cairo">⏳ الصلاحية المتبقية:</span>
@@ -4797,7 +5021,6 @@
             const dish = document.getElementById('cal-dish-select').value;
             const obj = dish === 'sl2' ? telemetryState?.starlink2 : telemetryState?.starlink;
             document.getElementById('cal-gb-input').value = (obj?.monthly_used_gb ?? 0);
-            document.getElementById('cal-daily-gb-input').value = (obj?.daily_used_gb ?? 0);
             document.getElementById('cal-billing-day').value = (obj?.billing_day ?? 15);
             document.getElementById('cal-billing-hour').value = (obj?.billing_hour ?? (dish === 'sl2' ? 20 : 3));
             updateCalTbPreview();
@@ -4810,9 +5033,7 @@
             syncCalibrateInputs();
             document.getElementById('quota-calibrate-modal').classList.remove('hidden');
             setTimeout(() => {
-                const targetEl = focusField === 'daily'
-                    ? document.getElementById('cal-daily-gb-input')
-                    : document.getElementById('cal-gb-input');
+                const targetEl = document.getElementById('cal-gb-input');
                 if (targetEl) { targetEl.focus(); targetEl.select(); }
             }, 80);
         }
@@ -4824,7 +5045,6 @@
         async function confirmCalibrateQuota() {
             const dish = document.getElementById('cal-dish-select').value;
             const mRaw = document.getElementById('cal-gb-input').value.trim();
-            const dRaw = document.getElementById('cal-daily-gb-input').value.trim();
             const bDay = parseInt(document.getElementById('cal-billing-day').value, 10);
             const bHour = parseInt(document.getElementById('cal-billing-hour').value, 10);
             const btn = document.getElementById('cal-save-btn');
@@ -4832,7 +5052,6 @@
             try {
                 const payload = { dish, billing_day: bDay, billing_hour: bHour, auth_token: getAuthToken() };
                 if (mRaw !== '') payload.monthly_used_gb = parseFloat(mRaw);
-                if (dRaw !== '') payload.daily_used_gb = parseFloat(dRaw);
                 const res = await fetch('/api/quota/calibrate', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
