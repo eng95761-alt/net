@@ -294,27 +294,32 @@
 
         /* HIGH-CONTRAST METRIC NUMBERS IN LIGHT THEME */
         body.light-theme .text-cyan-400,
-        body.light-theme .text-cyan-300 {
+        body.light-theme .text-cyan-300,
+        body.light-theme .text-cyan-200 {
             color: #0369a1 !important; /* Deep Sky Blue 700 */
             font-weight: 800 !important;
         }
         body.light-theme .text-purple-400,
-        body.light-theme .text-purple-300 {
+        body.light-theme .text-purple-300,
+        body.light-theme .text-purple-200 {
             color: #6b21a8 !important; /* Deep Purple 800 */
             font-weight: 800 !important;
         }
         body.light-theme .text-emerald-400,
-        body.light-theme .text-emerald-300 {
+        body.light-theme .text-emerald-300,
+        body.light-theme .text-emerald-200 {
             color: #047857 !important; /* Deep Forest Emerald 700 */
             font-weight: 800 !important;
         }
         body.light-theme .text-blue-400,
-        body.light-theme .text-blue-300 {
+        body.light-theme .text-blue-300,
+        body.light-theme .text-blue-200 {
             color: #1d4ed8 !important; /* Deep Blue 700 */
             font-weight: 800 !important;
         }
         body.light-theme .text-amber-400,
-        body.light-theme .text-amber-300 {
+        body.light-theme .text-amber-300,
+        body.light-theme .text-amber-200 {
             color: #b45309 !important; /* Deep Amber 700 */
             font-weight: 800 !important;
         }
@@ -330,13 +335,14 @@
         }
 
         /* Fix All Sub-containers, Metric Boxes & Dark Rectangles in Light Theme */
+        body.light-theme [class*="bg-cyber-950"],
         body.light-theme [class*="bg-cyber-900"],
         body.light-theme [class*="bg-cyber-800"],
         body.light-theme [class*="bg-emerald-950"],
         body.light-theme [class*="bg-purple-950"],
         body.light-theme [class*="bg-blue-950"] {
             background-color: #f8fafc !important;
-            border-color: #e2e8f0 !important;
+            border-color: #cbd5e1 !important;
         }
         body.light-theme [class*="border-cyber-border"] {
             border-color: #e2e8f0 !important;
@@ -620,6 +626,9 @@
         <!-- NOC Live View Container -->
         <div id="view-noc" class="space-y-5">
 
+        <!-- Pinned Eco-Mode Persistent Alert Banner (130 GB Guard) -->
+        <div id="eco-pinned-alerts-box" class="space-y-2.5 hidden"></div>
+
         <!-- Modern Minimalist HUD Ticker Section -->
         <div id="modern-hud-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <!-- 1. Combined Network Throughput -->
@@ -659,8 +668,8 @@
                             <i class="fa-solid fa-satellite-dish"></i>
                         </div>
                         <div>
-                            <span class="text-[11px] font-bold text-gray-300 block font-cairo">ستارلنك 1 (المعدل اليومي)</span>
-                            <span class="text-[9px] text-gray-500 font-mono">166.7 GB / 5TB ether1-ISP</span>
+                            <span class="text-[11px] font-bold text-gray-300 block font-cairo">ستارلنك 1 (الحد اليومي 130GB)</span>
+                            <span class="text-[9px] text-gray-500 font-mono">130 GB/يوم • 5TB ether1-ISP</span>
                         </div>
                     </div>
                     <span id="modern-hud-star-timer" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 whitespace-nowrap">⏳ تصفير: --:--:--</span>
@@ -668,7 +677,7 @@
                 <div class="my-1">
                     <div class="flex items-baseline justify-between">
                         <div class="flex items-baseline gap-1.5">
-                            <span id="modern-hud-star-rem" class="text-2xl sm:text-3xl font-black text-purple-300 font-mono tracking-tight">0.0 GB</span>
+                            <span id="modern-hud-star-rem" class="text-2xl sm:text-3xl font-black text-purple-300 font-mono tracking-tight">130.0 GB</span>
                             <span class="text-xs text-purple-400/70 font-cairo">متبقي</span>
                         </div>
                         <span id="modern-hud-star-pct" class="text-xs font-mono text-purple-400 font-bold">0% مستهلك</span>
@@ -691,8 +700,8 @@
                             <i class="fa-solid fa-tower-broadcast"></i>
                         </div>
                         <div>
-                            <span class="text-[11px] font-bold text-gray-300 block font-cairo">ستارلنك 2 (المعدل اليومي)</span>
-                            <span class="text-[9px] text-gray-500 font-mono">166.7 GB / 5TB ether8-SL2</span>
+                            <span class="text-[11px] font-bold text-gray-300 block font-cairo">ستارلنك 2 (الحد اليومي 130GB)</span>
+                            <span class="text-[9px] text-gray-500 font-mono">130 GB/يوم • 5TB ether8-SL2</span>
                         </div>
                     </div>
                     <span id="modern-hud-qn-lines" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">نشط (5TB)</span>
@@ -700,7 +709,7 @@
                 <div class="my-1">
                     <div class="flex items-baseline justify-between">
                         <div class="flex items-baseline gap-1.5">
-                            <span id="modern-hud-sl2-rem" class="text-2xl sm:text-3xl font-black text-emerald-300 font-mono tracking-tight">166.7 GB</span>
+                            <span id="modern-hud-sl2-rem" class="text-2xl sm:text-3xl font-black text-emerald-300 font-mono tracking-tight">130.0 GB</span>
                             <span class="text-xs text-emerald-400/70 font-cairo">متبقي</span>
                         </div>
                         <span id="modern-hud-sl2-pct" class="text-xs font-mono text-emerald-400 font-bold">0% مستهلك</span>
@@ -959,11 +968,11 @@
                             <div class="grid grid-cols-2 gap-2 text-xs">
                                 <div class="p-2 rounded-xl bg-cyber-900/70 border border-cyber-border">
                                     <span class="text-gray-400 block text-[11px]">المتبقي اليوم:</span>
-                                    <span id="starlink-rem-gb" class="font-bold text-emerald-400 text-sm">166.70 GB</span>
+                                    <span id="starlink-rem-gb" class="font-bold text-emerald-400 text-sm">130.00 GB</span>
                                 </div>
                                 <div class="p-2 rounded-xl bg-cyber-900/70 border border-cyber-border">
-                                    <span class="text-gray-400 block text-[11px]">المعدل اليومي:</span>
-                                    <span class="font-bold text-amber-400 text-sm">166.70 GB</span>
+                                    <span class="text-gray-400 block text-[11px]">الحد اليومي (حماية):</span>
+                                    <span id="sl1-daily-limit" class="font-bold text-amber-400 text-sm">130.00 GB</span>
                                 </div>
                             </div>
 
@@ -1081,11 +1090,11 @@
                             <div class="grid grid-cols-2 gap-2 text-xs">
                                 <div class="p-2 rounded-xl bg-cyber-900/70 border border-cyber-border">
                                     <span class="text-gray-400 block text-[11px]">المتبقي اليوم:</span>
-                                    <span id="sl2-rem-gb" class="font-bold text-emerald-400 text-sm">166.70 GB</span>
+                                    <span id="sl2-rem-gb" class="font-bold text-emerald-400 text-sm">130.00 GB</span>
                                 </div>
                                 <div class="p-2 rounded-xl bg-cyber-900/70 border border-cyber-border">
-                                    <span class="text-gray-400 block text-[11px]">التراكمي بالمنفذ:</span>
-                                    <span id="quicknet-total-data-all" class="font-bold text-teal-300 text-sm">0.00 GB</span>
+                                    <span class="text-gray-400 block text-[11px]">الحد اليومي (حماية):</span>
+                                    <span id="sl2-daily-limit" class="font-bold text-amber-400 text-sm">130.00 GB</span>
                                 </div>
                             </div>
 
@@ -1115,12 +1124,12 @@
                 </div>
 
                 <!-- Footer Status -->
-                <div class="mt-4 pt-3 border-t border-cyber-border/70 flex items-center justify-between text-xs text-gray-400">
+                <div class="mt-4 pt-3 border-t border-cyber-border/70 flex flex-wrap items-center justify-between text-xs text-gray-400 gap-2">
                     <span class="flex items-center gap-1.5 text-[11px] text-emerald-400">
                         <i class="fa-solid fa-circle-nodes"></i>
                         <span>رينج المشتركين: 172.18.x.x (Via-Starlink2)</span>
                     </span>
-                    <span class="text-emerald-400 font-semibold font-mono text-[11px]">1Gbps • 5TB/شهر</span>
+                    <span class="text-teal-300 font-semibold font-mono text-[11px]">التراكمي بالمنفذ: <span id="quicknet-total-data-all">0.00 GB</span></span>
                 </div>
             </div>
         </div>
@@ -1292,6 +1301,37 @@
         </div>
 
         <!-- 5. Automated Network Scripts & Schedulers Monitor -->
+        <!-- 4b. Smart QoS, Heavy-DL Monitor & Engineering Notes -->
+        <div id="ops-qos-notes-card" class="glass-card rounded-2xl p-4 sm:p-6 space-y-4 border-cyan-500/20">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                        <i class="fa-solid fa-gauge-high text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="text-sm sm:text-base font-bold text-white">سياسة السرعة الذكية ومراقب التحميل الثقيل والملاحظات الهندسية</h2>
+                            <span id="eco-global-badge" class="px-2 py-0.5 text-[11px] font-mono font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">حارس 130GB: طبيعي</span>
+                        </div>
+                        <p class="text-xs text-gray-400 font-cairo">كامل السرعة بلا تقييد بفترة الذروة (12ظ–12ل) • رصد &gt;100MB فقط بالفجر (00–12) أو عند تجاوز 130GB</p>
+                    </div>
+                </div>
+                <button id="btn-eco-restore" onclick="restoreEcoMode()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-bold font-cairo transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>استرجاع السرعة الطبيعية يدوياً</span>
+                </button>
+            </div>
+
+            <!-- Live Dish Eco Status + Heavy Download Caps -->
+            <div id="eco-status-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+            <!-- 12:00 AM - 12:00 PM Night Heavy-Download Guard Savings -->
+            <div id="night-guard-summary-box" class="p-3.5 rounded-xl bg-gradient-to-l from-blue-950/40 via-cyber-900/90 to-cyber-900/90 border border-blue-500/30 space-y-2.5"></div>
+
+            <!-- Engineering Notes & Account Policies -->
+            <div id="network-notes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1"></div>
+        </div>
+
         <div id="ops-scripts-card" class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
@@ -1303,7 +1343,7 @@
                             <h2 class="text-sm sm:text-base font-bold text-white">موقف وتوثيق سكربتات الأتمتة المجدولة (Automation Scripts)</h2>
                             <span id="scripts-count-badge" class="px-2 py-0.5 text-xs font-mono font-bold rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">3 سكربتات نشطة</span>
                         </div>
-                        <p class="text-xs text-gray-400 font-cairo">متابعة دقيقة لمواعيد تحويل الهايبرد، تصفير منتصف الليل، وحارس حماية كوتة ستارلنك 145GB</p>
+                        <p class="text-xs text-gray-400 font-cairo">متابعة وتدوين حارس كوتا 130GB التلقائي، تصفير منتصف الليل، ومراقب نفق Back To Home</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 text-xs">
@@ -2038,7 +2078,7 @@
                 <div class="p-3 rounded-xl bg-cyber-900/70 border border-cyber-border space-y-1.5">
                     <div class="flex items-center justify-between">
                         <label class="font-bold text-emerald-300">المستهلك اليومي الحالي (GB):</label>
-                        <span class="text-[10px] font-mono text-gray-400">من أصل 166.7 GB</span>
+                        <span class="text-[10px] font-mono text-gray-400">من أصل 130.0 GB</span>
                     </div>
                     <input id="cal-daily-gb-input" type="number" step="0.1" min="0" max="5000" placeholder="مثال: 45.5" class="w-full px-3 py-2 rounded-xl bg-cyber-800 border border-cyber-border text-white font-mono focus:outline-none focus:border-emerald-500">
                 </div>
@@ -2348,6 +2388,9 @@
                 document.getElementById('starlink-used-gb').innerText = `${used.toFixed(2)} GB`;
                 document.getElementById('starlink-gib-text').innerText = `⬇ ${(s.daily_rx_gb || 0).toFixed(2)} GB تنزيل | ⬆ ${(s.daily_tx_gb || 0).toFixed(2)} GB رفع`;
                 document.getElementById('starlink-rem-gb').innerText = `${rem.toFixed(2)} GB`;
+                if (document.getElementById('sl1-daily-limit')) {
+                    document.getElementById('sl1-daily-limit').innerText = `${(s.daily_limit_gb || 130).toFixed(2)} GB`;
+                }
                 document.getElementById('starlink-pct-text').innerText = `${pct.toFixed(1)}%`;
                 document.getElementById('starlink-bar').style.width = `${Math.min(100, pct)}%`;
 
@@ -2396,7 +2439,7 @@
             if (data.starlink2) {
                 const s2 = data.starlink2;
                 const used2 = s2.daily_used_gb || 0;
-                const rem2 = s2.daily_remaining_gb ?? 166.7;
+                const rem2 = s2.daily_remaining_gb ?? 130.0;
                 const pct2 = s2.daily_usage_pct || 0;
 
                 document.getElementById('quicknet-total-rx').innerText = `${(s2.current_rx_mbps || 0).toFixed(2)} Mbps`;
@@ -2420,6 +2463,9 @@
                     document.getElementById('sl2-used-gb').innerText = `${used2.toFixed(2)} GB`;
                     document.getElementById('sl2-gib-text').innerText = `⬇ ${(s2.daily_rx_gb || 0).toFixed(2)} GB تنزيل | ⬆ ${(s2.daily_tx_gb || 0).toFixed(2)} GB رفع`;
                     document.getElementById('sl2-rem-gb').innerText = `${rem2.toFixed(2)} GB`;
+                    if (document.getElementById('sl2-daily-limit')) {
+                        document.getElementById('sl2-daily-limit').innerText = `${(s2.daily_limit_gb || 130).toFixed(2)} GB`;
+                    }
                     document.getElementById('sl2-pct-text').innerText = `${pct2.toFixed(1)}%`;
                     document.getElementById('sl2-bar').style.width = `${Math.min(100, pct2)}%`;
                     const c2 = document.getElementById('sl2-circle');
@@ -2501,6 +2547,9 @@
                 renderAutomationScripts(data.automation_scripts);
             }
 
+            // 8b. Pinned Eco-Mode Alerts, Heavy-DL Queue Monitors & Engineering Notes
+            renderEcoAlertsAndNotes(data);
+
             // 9. User Manager CRM Sync
             if (data.um_subscribers) {
                 umSubscribersCache = data.um_subscribers;
@@ -2567,7 +2616,7 @@
                 const txVal = s2.current_tx_mbps ?? q.total_tx_mbps ?? 0;
                 if (mQnRx) mQnRx.innerText = `⬇ ${rxVal.toFixed(1)} Mbps`;
                 if (mQnSpeed) mQnSpeed.innerText = `⬆ ${txVal.toFixed(1)} Mbps`;
-                if (mSl2Rem) mSl2Rem.innerText = `${(s2.daily_remaining_gb ?? 166.7).toFixed(1)} GB`;
+                if (mSl2Rem) mSl2Rem.innerText = `${(s2.daily_remaining_gb ?? 130.0).toFixed(1)} GB`;
                 if (mSl2Pct) mSl2Pct.innerText = `${(s2.daily_usage_pct || 0).toFixed(1)}% مستهلك`;
                 if (mSl2Bar) mSl2Bar.style.width = `${Math.min(100, s2.daily_usage_pct || 0)}%`;
                 if (mQnLines) mQnLines.innerText = (s2.running || (q.active_lines_count || 0) > 0) ? 'نشط (5TB)' : 'غير متصل';
@@ -2951,6 +3000,214 @@
         // Automation Scripts Rendering & Documentation
         let automationScriptsCache = [];
         let selectedScriptForToggle = null;
+
+        function renderEcoAlertsAndNotes(data) {
+            // 1. Pinned Persistent Alerts (when any dish reached 130 GB)
+            const alertBox = document.getElementById('eco-pinned-alerts-box');
+            const alerts = Array.isArray(data.eco_alerts) ? data.eco_alerts : [];
+            if (alertBox) {
+                if (alerts.length === 0) {
+                    alertBox.classList.add('hidden');
+                    alertBox.innerHTML = '';
+                } else {
+                    alertBox.classList.remove('hidden');
+                    alertBox.innerHTML = alerts.map(a => {
+                        const isActive = a.status === 'ACTIVE';
+                        const borderCls = isActive
+                            ? 'border-red-500/60 bg-gradient-to-l from-red-950/70 via-amber-950/40 to-cyber-900/95'
+                            : 'border-amber-500/50 bg-gradient-to-l from-amber-950/50 to-cyber-900/95';
+                        const badgeHtml = isActive
+                            ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-500/40 animate-pulse">نشط الآن • وضع التوفير 130GB</span>'
+                            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">تم التفعيل سابقاً وأُعيد للطبيعي ${a.reset_at ? '(' + a.reset_at + ')' : ''}</span>`;
+                        return `
+                            <div class="glass-card rounded-2xl p-4 border-2 ${borderCls} shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-xl ${isActive ? 'bg-red-500/20 text-red-400 border-red-500/40' : 'bg-amber-500/20 text-amber-400 border-amber-500/40'} border flex items-center justify-center flex-shrink-0 mt-0.5">
+                                        <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <h3 class="text-xs sm:text-sm font-bold text-white font-cairo">📌 رسالة مثبتة — ${a.dish_label} تجاوز سقف ${a.limit_gb} GB</h3>
+                                            ${badgeHtml}
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-amber-200">
+                                            <span><i class="fa-regular fa-clock mr-1"></i> التاريخ والوقت: <strong>${a.trigger_time}</strong></span>
+                                            <span><i class="fa-solid fa-database mr-1"></i> السحب عند التفعيل: <strong>${a.trigger_gb}</strong></span>
+                                            <span><i class="fa-solid fa-satellite-dish mr-1"></i> الجهاز: <strong>${a.dish}</strong></span>
+                                        </div>
+                                        <p class="text-xs text-gray-300 font-cairo leading-relaxed">${a.details_ar}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <button onclick="dismissEcoAlert('${a.id}')" class="px-3 py-1.5 rounded-xl bg-cyber-800 hover:bg-cyber-700 text-gray-200 border border-cyber-border text-xs font-bold font-cairo transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-check"></i>
+                                        <span>تم الاطلاع (إخفاء)</span>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // 2. Live Eco Status + Heavy-DL Queue Tree Cards
+            const eco = data.eco_status || {};
+            const sl1Eco = eco.sl1 || {};
+            const sl2Eco = eco.sl2 || {};
+            const anyActive = Boolean(sl1Eco.active || sl2Eco.active);
+
+            const globalBadge = document.getElementById('eco-global-badge');
+            if (globalBadge) {
+                if (anyActive) {
+                    globalBadge.innerText = 'حارس 130GB: وضع التوفير نشط!';
+                    globalBadge.className = 'px-2 py-0.5 text-[11px] font-mono font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse';
+                } else {
+                    globalBadge.innerText = 'حارس 130GB: الوضع الطبيعي';
+                    globalBadge.className = 'px-2 py-0.5 text-[11px] font-mono font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                }
+            }
+            const restoreBtn = document.getElementById('btn-eco-restore');
+            if (restoreBtn) {
+                restoreBtn.classList.toggle('hidden', !anyActive);
+            }
+
+            const qtree = Array.isArray(data.heavy_dl_queues) ? data.heavy_dl_queues : [];
+            const h1 = qtree.find(q => q.dish === 'SL1') || { rate_mbps: 0, total_gb: 0, dropped: 0, active_flows: 0 };
+            const h2 = qtree.find(q => q.dish === 'SL2') || { rate_mbps: 0, total_gb: 0, dropped: 0, active_flows: 0 };
+            const ng = data.night_guard || {};
+            const dayCapLabel = ng.window_active ? 'مفتوح / 4M (ليلي)' : 'مفتوح بالكامل (بدون تقييد)';
+
+            const statusGrid = document.getElementById('eco-status-grid');
+            if (statusGrid) {
+                const cards = [
+                    { title: 'ستارلنك 1 (ether1-ISP)', state: sl1Eco, h: h1 },
+                    { title: 'ستارلنك 2 (ether8-Starlink2)', state: sl2Eco, h: h2 }
+                ];
+                statusGrid.innerHTML = cards.map(c => {
+                    const isEco = Boolean(c.state.active);
+                    return `
+                        <div class="p-3.5 rounded-xl bg-cyber-900/90 border ${isEco ? 'border-amber-500/50' : 'border-cyber-border'} space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-white font-cairo">${c.title}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isEco ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'}">
+                                    ${isEco ? 'وضع التوفير 130GB نشط' : 'كامل السرعة (بدون Burst)'}
+                                </span>
+                            </div>
+                            <div class="text-[11px] text-gray-400 font-cairo">${c.state.mode_label || ''}</div>
+                            <div class="grid grid-cols-3 gap-2 pt-1.5 border-t border-cyber-border/70 font-mono text-[11px]">
+                                <div><span class="text-gray-500 block text-[10px]">تحميل &gt;100MB الآن</span><span class="text-cyan-300 font-bold">${c.h.rate_mbps.toFixed(2)} Mbps</span></div>
+                                <div><span class="text-gray-500 block text-[10px]">جلسات &gt;100MB</span><span class="text-purple-300 font-bold">${c.h.active_flows}</span></div>
+                                <div><span class="text-gray-500 block text-[10px]">سقف الصحن / الثقيل</span><span class="text-amber-300 font-bold">${isEco ? '35M / 2.5M' : dayCapLabel}</span></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2b. Night Heavy-Guard Savings Summary (12:00 AM - 12:00 PM)
+            const ngBox = document.getElementById('night-guard-summary-box');
+            if (ngBox) {
+                const isNightWin = Boolean(ng.window_active);
+                ngBox.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid ${isNightWin ? 'fa-moon text-cyan-400' : 'fa-sun text-amber-400'}"></i>
+                            <span class="text-xs font-bold text-white font-cairo">تقرير وتوفير فترة الليل والصباح (12:00 ليلاً – 12:00 ظهراً)</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isNightWin ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 animate-pulse' : 'bg-blue-500/15 text-blue-300 border border-blue-500/30'}">${ng.status_label || ''}</span>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-emerald-400">إجمالي التوفير التقديري: ~${(ng.total_saved_gb || 0).toFixed(2)} GB</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
+                        <div class="p-2.5 rounded-lg bg-cyber-950/70 border border-cyber-border/70 flex items-center justify-between">
+                            <div>
+                                <div class="text-purple-300 font-bold font-cairo text-[11px]">ستارلنك 1 (SL1)</div>
+                                <div class="text-[10px] text-gray-400">مرصود &gt;100MB: ${(ng.sl1_heavy_gb || 0).toFixed(2)} GB • حزم مقيّدة: ${ng.sl1_dropped || 0}</div>
+                            </div>
+                            <div class="text-left">
+                                <span class="text-[10px] text-gray-500 block font-cairo">وفّر تقريباً</span>
+                                <span class="text-emerald-400 font-black text-sm">~${(ng.sl1_saved_gb || 0).toFixed(2)} GB</span>
+                            </div>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-cyber-950/70 border border-cyber-border/70 flex items-center justify-between">
+                            <div>
+                                <div class="text-emerald-300 font-bold font-cairo text-[11px]">ستارلنك 2 (SL2)</div>
+                                <div class="text-[10px] text-gray-400">مرصود &gt;100MB: ${(ng.sl2_heavy_gb || 0).toFixed(2)} GB • حزم مقيّدة: ${ng.sl2_dropped || 0}</div>
+                            </div>
+                            <div class="text-left">
+                                <span class="text-[10px] text-gray-500 block font-cairo">وفّر تقريباً</span>
+                                <span class="text-emerald-400 font-black text-sm">~${(ng.sl2_saved_gb || 0).toFixed(2)} GB</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-gray-400 font-cairo">${ng.calc_note || ''}</p>
+                `;
+            }
+
+            // 3. Engineering Notes & Policy Cards
+            const notesGrid = document.getElementById('network-notes-grid');
+            const notes = Array.isArray(data.network_notes) ? data.network_notes : [];
+            if (notesGrid && notes.length > 0 && notesGrid.dataset.rendered !== String(notes.length)) {
+                notesGrid.dataset.rendered = String(notes.length);
+                const colorMap = {
+                    cyan: 'border-cyan-500/30 bg-cyan-500/5 text-cyan-300',
+                    blue: 'border-blue-500/30 bg-blue-500/5 text-blue-300',
+                    amber: 'border-amber-500/30 bg-amber-500/5 text-amber-300',
+                    emerald: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-300',
+                    purple: 'border-purple-500/30 bg-purple-500/5 text-purple-300'
+                };
+                notesGrid.innerHTML = notes.map(n => {
+                    const cls = colorMap[n.color] || colorMap.cyan;
+                    return `
+                        <div class="p-3.5 rounded-xl bg-cyber-900/70 border border-cyber-border space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-xs font-bold text-white font-cairo">${n.title}</h3>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${cls} whitespace-nowrap">${n.badge}</span>
+                            </div>
+                            <p class="text-[11px] text-gray-300 font-cairo leading-relaxed">${n.body}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        async function dismissEcoAlert(alertId) {
+            try {
+                const res = await fetch('/api/eco/dismiss', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: alertId, auth_token: getAuthToken() })
+                });
+                const r = await res.json();
+                if (r.success) {
+                    showToast(r.message, 'success');
+                    renderEcoAlertsAndNotes({ ...(telemetryState || {}), eco_alerts: r.eco_alerts });
+                } else {
+                    if (r.message && r.message.includes('غير مصرح')) { promptReAuth(() => dismissEcoAlert(alertId)); return; }
+                    showToast(r.message || 'تعذر إخفاء التنبيه', 'error');
+                }
+            } catch (e) {
+                showToast('خطأ في الاتصال بالسيرفر', 'error');
+            }
+        }
+
+        async function restoreEcoMode() {
+            try {
+                const res = await fetch('/api/eco/restore', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ auth_token: getAuthToken() })
+                });
+                const r = await res.json();
+                if (r.success) {
+                    showToast(r.message, 'success');
+                } else {
+                    if (r.message && r.message.includes('غير مصرح')) { promptReAuth(() => restoreEcoMode()); return; }
+                    showToast(r.message || 'تعذر الاسترجاع', 'error');
+                }
+            } catch (e) {
+                showToast('خطأ في الاتصال بالسيرفر', 'error');
+            }
+        }
 
         function renderAutomationScripts(scripts) {
             if (!scripts || !Array.isArray(scripts) || scripts.length === 0) return;
