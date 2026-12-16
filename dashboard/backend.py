@@ -1,3 +1,4 @@
+import base64
 import threading
 import asyncio
 from contextlib import asynccontextmanager
@@ -410,6 +411,7 @@ telemetry_data: Dict[str, Any] = {
         "trigger_time": "",
         "trigger_gb": ""
     },
+    "personal_cards": [],
     "eco_alerts": [],
     "network_notes": [
         {
@@ -862,6 +864,19 @@ class RouterMonitorWorker:
                 s_name = m_name.group(1)
                 m_comment = re.search(r"comment=(.*?)\s+name=", line)
                 s_comment = m_comment.group(1).strip().strip('"') if m_comment else ""
+
+                # Handle inert personal manual cards storage script (not an automation script)
+                if s_name == "Dashboard-Personal-Cards":
+                    if s_comment.startswith("CARDS_B64:"):
+                        try:
+                            raw_json = base64.b64decode(s_comment[10:].encode("ascii")).decode("utf-8")
+                            cards_loaded = json.loads(raw_json)
+                            if isinstance(cards_loaded, list):
+                                telemetry_data["personal_cards"] = cards_loaded
+                        except Exception as ex:
+                            logger.warning(f"Failed to decode personal cards: {ex}")
+                    continue
+
                 m_last = re.search(r"last-started=([0-9\-]+ [0-9:]+)", line)
                 m_count = re.search(r"run-count=([0-9]+)", line)
                 m_src = re.search(r"source=(.*)", line)
@@ -1234,6 +1249,8 @@ class RouterMonitorWorker:
                 "/queue tree print stats terse without-paging; "
                 ':put "===ACTIVE_PPP==="; '
                 "/ppp active print detail; "
+                ':put "===DIVERT_MANGLE==="; '
+                '/ip firewall mangle print terse without-paging where comment~"AUTO-DIVERT"; '
                 ':put "===ECO_ENV==="; '
                 "/system script environment print without-paging; "
                 ':put "===LOG_START==="; :local logs [/log find]; :local total [:len $logs]; :local s 0; :if ($total > 15) do={ :set s ($total - 15) }; :for i from=$s to=($total - 1) do={ :local id ($logs->$i); :put (([/log get $id time]) . " # " . ([/log get $id topics]) . " # " . ([/log get $id message])) }; :put "===LOG_END===";'
@@ -1647,13 +1664,34 @@ class RouterMonitorWorker:
                         }
 
             # 8. Parse Active PPP Subscribers (172.16.x = Starlink 1, 172.18.x = Starlink 2)
+            # Determine live active diversion state directly from Mangle AUTO-DIVERT rules
+            live_divert_mode = telemetry_data.get("divert_status", {}).get("mode", "NONE")
+            if "===DIVERT_MANGLE===" in raw_out and "===ECO_ENV===" in raw_out:
+                dm_chunk = raw_out.split("===DIVERT_MANGLE===")[1].split("===ECO_ENV===")[0]
+                sl2_to_sl1_on = False
+                sl1_to_sl2_on = False
+                for dline in dm_chunk.splitlines():
+                    is_dis = bool(re.match(r"^\s*\d+\s+[A-Za-z]*X[A-Za-z]*\s+", dline)) or ("disabled=yes" in dline)
+                    if "AUTO-DIVERT: SL2 -> SL1" in dline and not is_dis:
+                        sl2_to_sl1_on = True
+                    elif "AUTO-DIVERT: SL1 -> SL2" in dline and not is_dis:
+                        sl1_to_sl2_on = True
+                if sl2_to_sl1_on:
+                    live_divert_mode = "SL2_TO_SL1"
+                elif sl1_to_sl2_on:
+                    live_divert_mode = "SL1_TO_SL2"
+                else:
+                    live_divert_mode = "NONE"
+
             subs_list = []
             star_count = 0
             qn_count = 0
             hyb_count = 0
             oth_count = 0
+            actual_sl1_count = 0
+            actual_sl2_count = 0
 
-            ppp_part = raw_out.split("===ACTIVE_PPP===")[1].split("===LOG_START===")[0] if "===ACTIVE_PPP===" in raw_out else raw_out
+            ppp_part = raw_out.split("===ACTIVE_PPP===")[1].split("===DIVERT_MANGLE===")[0] if "===ACTIVE_PPP===" in raw_out and "===DIVERT_MANGLE===" in raw_out else raw_out
             entries = re.split(r"\n\s*\d+\s+", ppp_part)
             current_subs_set = set()
 
@@ -1668,15 +1706,34 @@ class RouterMonitorWorker:
                     sub_ip = addr_m.group(1)
                     sub_mac = caller_m.group(1) if caller_m else "N/A"
                     sub_uptime = uptime_m.group(1) if uptime_m else "0s"
+                    diverted = False
+                    divert_label = ""
+                    actual_dish = "Local"
 
                     if sub_ip.startswith("172.18."):
                         srv = "Starlink 2"
                         srv_badge = "quicknet"
                         qn_count += 1
+                        if live_divert_mode == "SL2_TO_SL1":
+                            diverted = True
+                            actual_dish = "Starlink 1"
+                            divert_label = "يسحب حالياً من SL1"
+                            actual_sl1_count += 1
+                        else:
+                            actual_dish = "Starlink 2"
+                            actual_sl2_count += 1
                     elif sub_ip.startswith("172.16."):
                         srv = "Starlink 1"
                         srv_badge = "starlink"
                         star_count += 1
+                        if live_divert_mode == "SL1_TO_SL2":
+                            diverted = True
+                            actual_dish = "Starlink 2"
+                            divert_label = "يسحب حالياً من SL2"
+                            actual_sl2_count += 1
+                        else:
+                            actual_dish = "Starlink 1"
+                            actual_sl1_count += 1
                     else:
                         srv = "Local"
                         srv_badge = "other"
@@ -1692,6 +1749,9 @@ class RouterMonitorWorker:
                         "mac": sub_mac,
                         "uptime": sub_uptime,
                         "service": srv,
+                        "actual_service": actual_dish,
+                        "diverted": diverted,
+                        "divert_label": divert_label,
                         "badge": srv_badge,
                         "download_mbps": bw_info["download_mbps"],
                         "upload_mbps": bw_info["upload_mbps"],
@@ -1727,8 +1787,10 @@ class RouterMonitorWorker:
                 "sl2_rx_mbps": round(sl2_rx, 2),
                 "sl1_share_pct": sl1_pct_bw,
                 "sl2_share_pct": sl2_pct_bw,
-                "sl1_active_subs": star_count,
-                "sl2_active_subs": qn_count,
+                "sl1_active_subs": actual_sl1_count,
+                "sl2_active_subs": actual_sl2_count,
+                "sl1_home_subs": star_count,
+                "sl2_home_subs": qn_count,
                 "balance_label": bal_label,
                 "balance_color": bal_color,
             }
@@ -2483,24 +2545,15 @@ async def calibrate_monthly_quota(payload: Dict[str, Any]):
             return {"success": False, "message": "قيمة الكوتا اليومية غير صالحة"}
         if d_val < 0 or d_val > 5000:
             return {"success": False, "message": "قيمة الكوتا اليومية يجب أن تكون بين 0 و 5000 GB"}
+        # NOTE: Do NOT modify RB4011's SL1OffsetBytes / SL2OffsetBytes here!
+        # Router automation measures purely from MikroTik hardware interface bytes.
         st["day_offset_gb"] = round(d_val, 2)
         st["day_ref_bytes"] = curr_bytes
         d_limit = float(target_t.get("daily_limit_gb", 130.0))
         target_t["daily_used_gb"] = round(d_val, 2)
         target_t["daily_remaining_gb"] = max(0.0, round(d_limit - d_val, 2))
         target_t["daily_usage_pct"] = min(100.0, round((d_val / d_limit) * 100.0, 1))
-        msgs.append(f"اليومية: {d_val:.1f} GB")
-        if worker.ssh:
-            try:
-                prefix = "SL1" if dish == "sl1" else "SL2"
-                d_bytes = int(round(d_val * 1000000000))
-                with worker.cmd_lock:
-                    worker.ssh.exec_command(
-                        f':global {prefix}OffsetBytes {d_bytes}; :global {prefix}MidnightBytes {curr_bytes}; /system script run Script-Dual-Starlink-Eco-Guard',
-                        timeout=6
-                    )
-            except Exception:
-                pass
+        msgs.append(f"عرض يومي محلي: {d_val:.1f} GB")
 
     worker._save_quota_state()
 
@@ -2508,6 +2561,83 @@ async def calibrate_monthly_quota(payload: Dict[str, Any]):
     detail_str = " | ".join(msgs)
     worker.add_event(f"🎚️ ضبط كوتا وموعد تجديد {label} ({detail_str})", "calibrate")
     return {"success": True, "message": f"تم حفظ إعدادات {label} ({detail_str})"}
+
+
+@app.post("/api/personal-cards/save")
+async def save_personal_card(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+
+    title = (payload.get("title") or "").strip()[:80]
+    value_text = (payload.get("value_text") or "").strip()[:80]
+    note = (payload.get("note") or "").strip()[:300]
+    color = (payload.get("color") or "cyan").strip()
+    card_id = (payload.get("id") or "").strip()
+
+    if not title:
+        return {"success": False, "message": "يرجى إدخال عنوان البطاقة"}
+    if color not in ("cyan", "purple", "emerald", "amber", "rose", "blue"):
+        color = "cyan"
+
+    cards = list(telemetry_data.get("personal_cards") or [])
+    tz_off = int(os.getenv("ROUTER_TZ_OFFSET", "3")) * 3600
+    now_str = time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + tz_off))
+
+    if card_id:
+        found = False
+        for c_obj in cards:
+            if c_obj.get("id") == card_id:
+                c_obj.update({"title": title, "value_text": value_text, "note": note, "color": color, "updated_at": now_str})
+                found = True
+                break
+        if not found:
+            cards.insert(0, {"id": card_id, "title": title, "value_text": value_text, "note": note, "color": color, "updated_at": now_str})
+    else:
+        cards.insert(0, {"id": f"pc_{int(time.time() * 1000)}", "title": title, "value_text": value_text, "note": note, "color": color, "updated_at": now_str})
+
+    cards = cards[:12]
+    if worker.ssh:
+        try:
+            b64 = base64.b64encode(json.dumps(cards, ensure_ascii=False).encode("utf-8")).decode("ascii")
+            ros_cmd = (
+                f':local s [/system script find name="Dashboard-Personal-Cards"]; '
+                f':if ([:len $s] = 0) do={{ /system script add name="Dashboard-Personal-Cards" policy=read comment="CARDS_B64:{b64}" source="# personal notes data" }} '
+                f'else={{ /system script set $s comment="CARDS_B64:{b64}" }}'
+            )
+            with worker.cmd_lock:
+                _, out, err = worker.ssh.exec_command(ros_cmd, timeout=8)
+                out.read()
+        except Exception as e:
+            return {"success": False, "message": f"تعذر الحفظ على الراوتر: {e}"}
+
+    telemetry_data["personal_cards"] = cards
+    return {"success": True, "personal_cards": cards, "message": f"تم حفظ البطاقة الشخصية ({title})"}
+
+
+@app.post("/api/personal-cards/delete")
+async def delete_personal_card(payload: Dict[str, Any]):
+    auth_tok = payload.get("auth_token", "").strip()
+    if not check_auth_token(auth_tok):
+        return {"success": False, "message": "غير مصرح - الرجاء إدخال رمز الدخول أولاً"}
+
+    card_id = (payload.get("id") or "").strip()
+    cards = [c_obj for c_obj in (telemetry_data.get("personal_cards") or []) if c_obj.get("id") != card_id]
+    if worker.ssh:
+        try:
+            b64 = base64.b64encode(json.dumps(cards, ensure_ascii=False).encode("utf-8")).decode("ascii")
+            ros_cmd = (
+                f':local s [/system script find name="Dashboard-Personal-Cards"]; '
+                f':if ([:len $s] > 0) do={{ /system script set $s comment="CARDS_B64:{b64}" }}'
+            )
+            with worker.cmd_lock:
+                _, out, _ = worker.ssh.exec_command(ros_cmd, timeout=8)
+                out.read()
+        except Exception as e:
+            return {"success": False, "message": f"تعذر الحذف من الراوتر: {e}"}
+
+    telemetry_data["personal_cards"] = cards
+    return {"success": True, "personal_cards": cards, "message": "تم حذف البطاقة الشخصية"}
 
 
 @app.post("/api/eco/dismiss")
