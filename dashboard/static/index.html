@@ -3002,16 +3002,32 @@
         let selectedScriptForToggle = null;
 
         function renderEcoAlertsAndNotes(data) {
-            // 1. Pinned Persistent Alerts (when any dish reached 130 GB)
+            // 1. Pinned Persistent Alerts (when any dish reached 130 GB or Auto-Divert active)
             const alertBox = document.getElementById('eco-pinned-alerts-box');
             const alerts = Array.isArray(data.eco_alerts) ? data.eco_alerts : [];
+            const divert = data.divert_status || {};
             if (alertBox) {
-                if (alerts.length === 0) {
-                    alertBox.classList.add('hidden');
-                    alertBox.innerHTML = '';
-                } else {
-                    alertBox.classList.remove('hidden');
-                    alertBox.innerHTML = alerts.map(a => {
+                let alertHtml = '';
+                if (divert.active) {
+                    alertHtml += `
+                        <div class="glass-card rounded-2xl p-4 border-2 border-blue-500/60 bg-gradient-to-l from-blue-950/60 via-cyan-950/30 to-cyber-900/95 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-300 border border-blue-500/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-code-branch text-lg"></i>
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h3 class="text-xs sm:text-sm font-bold text-white font-cairo">${divert.label_ar}</h3>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-200 border border-blue-500/40 animate-pulse">المرحلة 1 • بدون كبح</span>
+                                    </div>
+                                    <p class="text-xs text-gray-300 font-cairo">يستمر الجميع بكامل السرعة على الصحن المتاح، وعند بلوغه 130 GB سيعود التوزيع 50/50 مع تفعيل الكبح تلقائياً.</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                if (alerts.length > 0) {
+                    alertHtml += alerts.map(a => {
                         const isActive = a.status === 'ACTIVE';
                         const borderCls = isActive
                             ? 'border-red-500/60 bg-gradient-to-l from-red-950/70 via-amber-950/40 to-cyber-900/95'
@@ -3048,6 +3064,13 @@
                         `;
                     }).join('');
                 }
+                if (!alertHtml) {
+                    alertBox.classList.add('hidden');
+                    alertBox.innerHTML = '';
+                } else {
+                    alertBox.classList.remove('hidden');
+                    alertBox.innerHTML = alertHtml;
+                }
             }
 
             // 2. Live Eco Status + Heavy-DL Queue Tree Cards
@@ -3059,8 +3082,11 @@
             const globalBadge = document.getElementById('eco-global-badge');
             if (globalBadge) {
                 if (anyActive) {
-                    globalBadge.innerText = 'حارس 130GB: وضع التوفير نشط!';
+                    globalBadge.innerText = 'حارس 130GB: وضع الكبح نشط!';
                     globalBadge.className = 'px-2 py-0.5 text-[11px] font-mono font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse';
+                } else if (divert.active) {
+                    globalBadge.innerText = divert.mode === 'SL2_TO_SL1' ? 'المرحلة 1: محوّل إلى SL1' : 'المرحلة 1: محوّل إلى SL2';
+                    globalBadge.className = 'px-2 py-0.5 text-[11px] font-mono font-bold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 animate-pulse';
                 } else {
                     globalBadge.innerText = 'حارس 130GB: الوضع الطبيعي';
                     globalBadge.className = 'px-2 py-0.5 text-[11px] font-mono font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
