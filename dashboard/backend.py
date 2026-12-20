@@ -155,10 +155,12 @@ def translate_log_message(topic: str, msg: str) -> dict:
         d_m = re.search(r"dish=([^\s]+)", m)
         g_m = re.search(r"used_gb=([^\s]+)", m)
         dt_m = re.search(r"date=([^\s]+)\s+time=([^\s]+)", m)
-        d_lbl = "ستارلنك 1 (SL1)" if (d_m and d_m.group(1) == "SL1") else "ستارلنك 2 (SL2)"
-        gb_s = g_m.group(1) if g_m else "150+"
+        is_sl1 = bool(d_m and d_m.group(1) == "SL1")
+        d_lbl = "ستارلنك 1 (SL1)" if is_sl1 else "ستارلنك 2 (SL2)"
+        d_lim = "130" if is_sl1 else "150"
+        gb_s = g_m.group(1) if g_m else f"{d_lim}+"
         ts_s = f"{dt_m.group(1)} {dt_m.group(2)}" if dt_m else ""
-        ar = f"🛡️ تفعيل وضع الكبح (150GB) على {d_lbl}: بلغ السحب {gb_s} GB ({ts_s}) — تم خفض السرعات ودقة الفيديو وسقف التحميل الثقيل!"
+        ar = f"🛡️ تفعيل وضع الكبح ({d_lim}GB) على {d_lbl}: بلغ السحب {gb_s} GB ({ts_s}) — تم خفض السرعات ودقة الفيديو وسقف التحميل الثقيل!"
         sev = "error"
     elif "ECO-DAILY-RESET" in m:
         ar = "🔄 التصفير اليومي (03:00 فجراً): تصفير العدادات اليومية وإعادة SL1 و SL2 لكامل سرعات الباقات بدون تقييد"
@@ -166,12 +168,14 @@ def translate_log_message(topic: str, msg: str) -> dict:
     elif "AUTO-DIVERT]" in m:
         f_m = re.search(r"from=([^\s]+)", m)
         t_m = re.search(r"to=([^\s]+)", m)
-        f_lbl = "ستارلنك 2" if (f_m and f_m.group(1) == "SL2") else "ستارلنك 1"
+        f_sl2 = bool(f_m and f_m.group(1) == "SL2")
+        f_lbl = "ستارلنك 2" if f_sl2 else "ستارلنك 1"
+        lim_s = "150 GB" if f_sl2 else "130 GB"
         t_lbl = "ستارلنك 1" if (t_m and t_m.group(1) == "SL1") else "ستارلنك 2"
-        ar = f"🔀 تحويل ذكي تلقائي: {f_lbl} بلغ 150 GB ➔ تم نقل كل المشتركين إلى {t_lbl} بكامل السرعة بدون كبح!"
+        ar = f"🔀 تحويل ذكي تلقائي: {f_lbl} بلغ {lim_s} ➔ تم نقل كل المشتركين إلى {t_lbl} بكامل السرعة بدون كبح!"
         sev = "warning"
     elif "AUTO-DIVERT-END" in m:
-        ar = "⚖️ وصل الصحنان معاً إلى 150 GB ➔ تمت إعادة التوزيع 50/50 بين SL1 و SL2 مع تفعيل وضع الكبح!"
+        ar = "⚖️ وصل الصحنان معاً للحد اليومي (SL1: 130GB / SL2: 150GB) ➔ تمت إعادة التوزيع 50/50 بين SL1 و SL2 مع تفعيل وضع الكبح!"
         sev = "error"
     elif "assigned" in m and "DHCP" in m:
         ar = f"توزيع عنوان IP جديد من خادم DHCP: {m}"
@@ -293,12 +297,12 @@ telemetry_data: Dict[str, Any] = {
         "running": False,
         "current_rx_mbps": 0.0,
         "current_tx_mbps": 0.0,
-        "daily_limit_gb": 150.0,
+        "daily_limit_gb": 130.0,
         "daily_used_gb": 0.0,
         "daily_rx_gb": 0.0,
         "daily_tx_gb": 0.0,
         "daily_used_gib": 0.0,
-        "daily_remaining_gb": 150.0,
+        "daily_remaining_gb": 130.0,
         "daily_usage_pct": 0.0,
         "monthly_limit_gb": 5000.0,
         "monthly_used_gb": 0.0,
@@ -316,7 +320,7 @@ telemetry_data: Dict[str, Any] = {
         "status": "NORMAL",
         "quota_exceeded": False,
         "seconds_to_midnight": 0,
-        "accounting_note": "حد الحماية اليومي 150GB (03:00 فجراً ➔ 03:00 فجراً) لستارلنك 1"
+        "accounting_note": "حد الحماية اليومي 130GB (مع حجز ~20GB لاستخدام المنزل المباشر • 03:00 ص ➔ 03:00 ص) لستارلنك 1"
     },
     "starlink2": {
         "interface": "ether8-Starlink2",
@@ -392,12 +396,14 @@ telemetry_data: Dict[str, Any] = {
         "sl2_dropped": 0,
         "sl2_saved_gb": 0.0,
         "total_saved_gb": 0.0,
-        "calc_note": "تم إلغاء سكربت التوفير الليلي: كل المشتركين يحصلون على كامل سرعة باقتهم 24 ساعة طالما الصحنان تحت 150 GB."
+        "calc_note": "تم إلغاء سكربت التوفير الليلي: كل المشتركين يحصلون على كامل سرعة باقتهم 24 ساعة تحت حدود الحماية (SL1: 130 GB • SL2: 150 GB)."
     },
     "eco_status": {
         "limit_gb": 150,
-        "sl1": {"active": False, "trigger_time": "", "trigger_gb": "", "mode_label": "طبيعي (كامل سرعة الباقة 24 ساعة بدون أي تقييد حتى 150 GB)"},
-        "sl2": {"active": False, "trigger_time": "", "trigger_gb": "", "mode_label": "طبيعي (كامل سرعة الباقة 24 ساعة بدون أي تقييد حتى 150 GB)"}
+        "sl1_limit_gb": 130,
+        "sl2_limit_gb": 150,
+        "sl1": {"active": False, "trigger_time": "", "trigger_gb": "", "mode_label": "طبيعي (كامل سرعة الباقة 24 ساعة حتى 130 GB • ~20GB محجوزة للمنزل)"},
+        "sl2": {"active": False, "trigger_time": "", "trigger_gb": "", "mode_label": "طبيعي (كامل سرعة الباقة 24 ساعة حتى 150 GB)"}
     },
     "divert_status": {
         "active": False,
@@ -411,24 +417,24 @@ telemetry_data: Dict[str, Any] = {
     "network_notes": [
         {
             "id": "full-speed-24h-qos",
-            "title": "الوضع الطبيعي (03:00 فجراً ➔ 03:00 فجراً): كامل السرعة 24 ساعة",
-            "badge": "بلا تقييد 24 ساعة",
+            "title": "الوضع الطبيعي (03:00 ص ➔ 03:00 ص): كامل السرعة 24 ساعة",
+            "badge": "SL1: 130GB • SL2: 150GB",
             "color": "cyan",
-            "body": "تمت إزالة سكربتات التوفير الليلي والنهاري بالكامل؛ لا يوجد Burst ولا تقييد للتحميلات >100MB، وتبقى جميع الباقات على سرعتها الكاملة المزودة طوال اليوم طالما هناك مجال تحت 150 GB."
+            "body": "حد ستارلنك 1 هو 130 GB (لحجز ~20 GB لاستهلاكك المنزلي المباشر على راوتره الخاص)، وحد ستارلنك 2 هو 150 GB. وتعمل جميع الباقات بكامل سرعتها المزودة 24 ساعة بدون Burst أو تقييد."
         },
         {
             "id": "auto-divert-stage1",
-            "title": "المرحلة 1 (التحويل الذكي عند امتلاء أحد الصحنين 150 GB)",
+            "title": "المرحلة 1 (التحويل الذكي عند امتلاء أحد الصحنين)",
             "badge": "تحويل بلا انقطاع",
             "color": "blue",
-            "body": "إذا وصل أحد الصحنين إلى 150 GB وكان الصحن الآخر متصلاً وبه مجال (< 145 GB)، يتم عبر Mangle تحويل جميع المشتركين إليه فوراً بدون فصل PPPoE وتنظيف جلسات الـ NAT ليتابع الكل بكامل السرعة."
+            "body": "إذا وصل ستارلنك 1 إلى 130 GB (والثاني < 145 GB) أو وصل ستارلنك 2 إلى 150 GB (والأول < 125 GB)، يحوّل Mangle المشتركين إلى الصحن المتاح فوراً بدون فصل وبكامل السرعة."
         },
         {
             "id": "eco-150gb-guard",
-            "title": "المرحلة 2 (امتلاء الصحنين معاً 150 GB ➔ فك التحويل + الكبح)",
-            "badge": "حماية 150GB",
+            "title": "المرحلة 2 (امتلاء الصحنين معاً ➔ فك التحويل + الكبح)",
+            "badge": "حماية 130 / 150GB",
             "color": "amber",
-            "body": "عند وصول الصحن الثاني أيضاً إلى 150 GB (أو انقطاعه)، يلغي الراوتر التحويل ويعيد التوزيع 50/50 بين الصحنين، ثم يفعّل الكبح التلقائي (خفض الباقات، تقييد >100MB بسقف 2.5M، وسقف الصحن 35M) وتُثبّت رسالة التنبيه حتى التصفير الساعة 03:00 فجراً."
+            "body": "عند بلوغ الصحنين معاً حدهما (130 GB للأول و 150 GB للثاني أو انقطاع البديل)، يعيد الراوتر التوزيع 50/50 ويفعّل الكبح التلقائي (خفض الباقات، >100MB عند 2.5M، وسقف الصحن 35M) حتى التصفير 03:00 فجراً."
         },
         {
             "id": "reset-3am-and-nael",
@@ -575,17 +581,18 @@ class RouterMonitorWorker:
             if changed:
                 self._save_quota_state()
         else:
+            dish_limit = 130 if dish_code == "SL1" else 150
             alerts.insert(0, {
                 "id": alert_id,
                 "dish": dish_code,
                 "dish_label": dish_label,
                 "trigger_time": trigger_time,
                 "trigger_gb": f"{gb_clean} GB",
-                "limit_gb": 150,
+                "limit_gb": dish_limit,
                 "status": status,
                 "reset_at": reset_at or None,
                 "details_ar": (
-                    f"تجاوز {dish_label} سقف الـ 150 GB يومياً (وصل إلى {gb_clean} GB). "
+                    f"تجاوز {dish_label} سقف الـ {dish_limit} GB يومياً (وصل إلى {gb_clean} GB). "
                     "تم تفعيل وضع الكبح تلقائياً: خفض سرعات الباقات، تقليل دقة الفيديو وسقف التحميل الثقيل (>100MB) إلى 2.5M، "
                     "ووضع سقف للصحن 35M حتى التصفير الساعة 03:00 فجراً."
                 )
@@ -730,15 +737,16 @@ class RouterMonitorWorker:
 
         # Smart daily allowance based on remaining 5TB quota & remaining days until renewal
         rec_daily = round(monthly_rem_gb / max(1.0, math.ceil(cyc["days_remaining_exact"])), 1)
-        daily_limit = 150.0
+        daily_limit = 130.0 if key == "sl1" else 150.0
+        warn_threshold = 110.0 if key == "sl1" else 130.0
         rem_gb = max(0.0, round(daily_limit - daily_used_gb, 2))
         used_pct = min(100.0, round((daily_used_gb / daily_limit) * 100.0, 1))
 
         if not target_dict.get("running", True) and tot_bytes == 0:
             q_status = "OFFLINE"
-        elif r_eco or daily_used_gb >= 150.0 or monthly_pct >= 98.0:
+        elif r_eco or daily_used_gb >= daily_limit or monthly_pct >= 98.0:
             q_status = "CRITICAL"
-        elif daily_used_gb >= 130.0 or monthly_pct >= 85.0:
+        elif daily_used_gb >= warn_threshold or monthly_pct >= 85.0:
             q_status = "WARNING"
         else:
             q_status = "NORMAL"
@@ -765,7 +773,7 @@ class RouterMonitorWorker:
             "raw_current_bytes": tot_bytes,
             "raw_midnight_bytes": int(st["day_rx_base"]) + int(st["day_tx_base"]),
             "status": q_status,
-            "quota_exceeded": r_eco or daily_used_gb >= 150.0 or monthly_used_gb >= 5000.0,
+            "quota_exceeded": r_eco or daily_used_gb >= daily_limit or monthly_used_gb >= 5000.0,
             "seconds_to_midnight": secs_to_midnight,
         })
 
@@ -826,9 +834,9 @@ class RouterMonitorWorker:
                     "icon": "fa-solid fa-shield-virus text-emerald-400"
                 },
                 "Script-Dual-Starlink-Eco-Guard": {
-                    "title_ar": "حارس الكوتا والتحويل الذكي لستارلنك 1 و 2 (150 GB)",
-                    "desc_ar": "يفحص SL1 وSL2 كل دقيقتين (من 03:00 فجراً حتى 03:00 فجراً): إذا امتلأ أحد الصحنين (150GB) والآخر فيه مجال (<145GB) يحوّل كل المشتركين عليه تلقائياً بدون قطع وبكامل السرعة؛ وإذا امتلأ الصحنان معاً يعيد التوزيع 50/50 ويفعّل الكبح وتثبيت التنبيه.",
-                    "badge": "دوري (كل دقيقتين) • 150GB",
+                    "title_ar": "حارس الكوتا والتحويل الذكي (SL1: 130GB / SL2: 150GB)",
+                    "desc_ar": "يفحص SL1 (حد 130GB لترك ~20GB للمنزل) وSL2 (حد 150GB) كل دقيقتين من 03:00 فجراً حتى 03:00 فجراً: عند امتلاء أحدهما والآخر به مجال (<125GB أو <145GB) يحوّل كل المشتركين عليه تلقائياً بدون قطع وبكامل السرعة؛ وإذا امتلأ الاثنان معاً يعيد التوزيع 50/50 ويفعّل الكبح وتثبيت التنبيه.",
+                    "badge": "دوري (2م) • SL1:130 / SL2:150",
                     "badge_color": "purple",
                     "icon": "fa-solid fa-shield-halved text-amber-400"
                 },
@@ -878,18 +886,18 @@ class RouterMonitorWorker:
                             if val.startswith("ECO@"):
                                 segs = val.split("@")
                                 t_time = segs[1] if len(segs) > 1 else ""
-                                t_gb = segs[2] if len(segs) > 2 else "150GB"
+                                t_gb = segs[2] if len(segs) > 2 else "130GB"
                                 telemetry_data["eco_status"]["sl1"] = {
                                     "active": True,
                                     "trigger_time": t_time,
                                     "trigger_gb": t_gb,
-                                    "mode_label": f"وضع الكبح 150GB نشط (منذ {t_time})"
+                                    "mode_label": f"وضع الكبح 130GB نشط (منذ {t_time})"
                                 }
                                 self._sync_eco_alert("SL1", t_time, t_gb, "ACTIVE")
                             else:
                                 telemetry_data["eco_status"]["sl1"] = {
                                     "active": False, "trigger_time": "", "trigger_gb": "",
-                                    "mode_label": "طبيعي (كامل سرعة الباقة 24 ساعة بدون أي تقييد حتى 150 GB)"
+                                    "mode_label": "طبيعي (كامل سرعة الباقة 24 ساعة حتى 130 GB • ~20GB محجوزة للمنزل)"
                                 }
                         elif part.startswith("SL2="):
                             val = part[4:]
@@ -907,7 +915,7 @@ class RouterMonitorWorker:
                             else:
                                 telemetry_data["eco_status"]["sl2"] = {
                                     "active": False, "trigger_time": "", "trigger_gb": "",
-                                    "mode_label": "طبيعي (كامل سرعة الباقة 24 ساعة بدون أي تقييد حتى 150 GB)"
+                                    "mode_label": "طبيعي (كامل سرعة الباقة 24 ساعة حتى 150 GB)"
                                 }
                         elif part.startswith("DIVERT="):
                             dval = part[7:]
@@ -915,7 +923,7 @@ class RouterMonitorWorker:
                                 segs = dval.split("@")
                                 dmode = segs[0]
                                 dtime = segs[1] if len(segs) > 1 else ""
-                                dgb = segs[2] if len(segs) > 2 else "150GB"
+                                dgb = segs[2] if len(segs) > 2 else ("150GB" if dmode == "SL2_TO_SL1" else "130GB")
                                 from_lbl = "ستارلنك 2" if dmode == "SL2_TO_SL1" else "ستارلنك 1"
                                 to_lbl = "ستارلنك 1" if dmode == "SL2_TO_SL1" else "ستارلنك 2"
                                 telemetry_data["divert_status"] = {
@@ -943,7 +951,7 @@ class RouterMonitorWorker:
                             d_code = part[:3]
                             segs = part[4:].split("@")
                             t_time = segs[1] if len(segs) > 1 else ""
-                            t_gb = segs[2] if len(segs) > 2 else "150GB"
+                            t_gb = segs[2] if len(segs) > 2 else ("130GB" if d_code == "SL1" else "150GB")
                             self._sync_eco_alert(d_code, t_time, t_gb, "RESTORED", reset_at)
 
                 s_sched = sched_map.get(s_name, {})
@@ -2494,7 +2502,7 @@ async def calibrate_monthly_quota(payload: Dict[str, Any]):
         # Router automation measures purely from MikroTik hardware interface bytes.
         st["day_offset_gb"] = round(d_val, 2)
         st["day_ref_bytes"] = curr_bytes
-        d_limit = float(target_t.get("daily_limit_gb", 150.0))
+        d_limit = float(target_t.get("daily_limit_gb", 130.0 if dish == "sl1" else 150.0))
         target_t["daily_used_gb"] = round(d_val, 2)
         target_t["daily_remaining_gb"] = max(0.0, round(d_limit - d_val, 2))
         target_t["daily_usage_pct"] = min(100.0, round((d_val / d_limit) * 100.0, 1))
